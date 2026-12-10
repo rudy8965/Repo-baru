@@ -566,3 +566,90 @@ export const RumpunPisang: React.FC<{ x: number; y: number; s?: number; t: numbe
     <ellipse cx={0} cy={0} rx={190} ry={14} fill={col} />
   </g>
 );
+
+// ----------------------------------------------------------------- rumpun bambu
+/**
+ * Rumpun bambu detail: batang beruas yang menyebar seperti kipas lalu melengkung turun di pucuk,
+ * ranting dengan untaian daun tipis menggantung, rebung di pangkal, satu batang condong/patah (opsional).
+ * Lentur kena angin: pucuk yang melengkung paling banyak berayun, daun bergetar.
+ */
+export const RumpunBambu: React.FC<{
+  x: number; y: number; s?: number; t: number; col?: string; seed?: number;
+  batang?: number; tinggi?: number; lebar?: number; rebung?: boolean; roboh?: boolean;
+}> = ({ x, y, s = 1, t, col = INK, seed = 4, batang = 14, tinggi = 1250, lebar = 1, rebung = true, roboh = true }) => {
+  const r = acak(seed * 31);
+  const { kuat, arah } = useAngin();
+  const parts: React.ReactNode[] = [];
+  // ranting menyamping dengan untaian daun tipis yang menggantung (khas bambu)
+  const daunUntai = (key: string, px: number, py: number, side: number, ukuran: number, fase: number, panjang: number) => {
+    const g = getar(t, x + px * s, kuat, fase) * 10 + tiup(t - 0.2, x + px * s, kuat, arah, fase) * 12;
+    const ex = side * panjang + g * 0.6, ey = -panjang * 0.22 + Math.abs(g) * 0.2;
+    return (
+      <g key={key} transform={`translate(${px} ${py})`}>
+        <path d={`M 0 0 Q ${ex * 0.5} ${ey - 6} ${ex} ${ey}`} strokeWidth={1.6} fill="none" />
+        {Array.from({ length: 8 }, (_, j) => {
+          const u = 0.35 + j * 0.09, ax = ex * u, ay = ey * u - 3 * Math.sin(u * 3);
+          const ang = side * (12 + (j % 3) * 16) + g * (0.5 + u * 0.6);
+          const L = ukuran * (0.75 + (j % 2) * 0.35);
+          return <path key={j} transform={`translate(${ax} ${ay}) rotate(${ang})`} d={`M 0 0 C ${L * 0.11} ${L * 0.25} ${L * 0.09} ${L * 0.7} 0 ${L} C ${-L * 0.09} ${L * 0.7} ${-L * 0.11} ${L * 0.25} 0 0 Z`} stroke="none" />;
+        })}
+      </g>
+    );
+  };
+  const n = batang + (roboh ? 1 : 0);
+  // urutkan: batang tengah (tertinggi) digambar dulu, tepi belakangan
+  const daftar = Array.from({ length: n }, (_, i) => {
+    const sebar = (i / Math.max(1, n - 1)) * 2 - 1; // -1 kiri .. 1 kanan
+    return { i, sebar, bx: sebar * 55 * lebar + (r() - 0.5) * 18, h: tinggi * (0.7 + r() * 0.4) * (1 - Math.abs(sebar) * 0.18), tebal: 7 + r() * 5, f: r() * 10 };
+  });
+  for (const d of daftar) {
+    const isRoboh = roboh && d.i === n - 1;
+    const sudut = isRoboh ? 52 : d.sebar * (12 + 8 * lebar) + (r() - 0.5) * 5; // sebar kipas (bentuk vas)
+    const a = (sudut * Math.PI) / 180;
+    // tiup: pucuk melengkung bergeser sebanding tinggi kuadrat; batang tepi lebih lentur
+    const w = tiup(t, x + d.bx * s, kuat, arah, d.f) * d.h * (0.05 + Math.abs(d.sebar) * 0.03);
+    const p0: Pt = [d.bx, 0];
+    // pangkal tegak, makin ke atas makin condong keluar, pucuk melengkung turun (bentuk air mancur)
+    const p1: Pt = [d.bx + Math.sin(a * 0.6) * d.h * 0.55 + w * 0.3, -Math.cos(a * 0.6) * d.h * 0.6];
+    const turun = (isRoboh ? 0.05 : 0.06 + Math.abs(d.sebar) * 0.32) * d.h;
+    const p2: Pt = [d.bx + Math.sin(a * 1.7) * d.h * (0.9 + Math.abs(d.sebar) * 0.3) + w, -Math.cos(a * 1.7) * d.h * 0.95 + turun];
+    // batang meruncing
+    const N = 16, kiri: Pt[] = [], kanan: Pt[] = [];
+    for (let k = 0; k <= N; k++) {
+      const u = k / N, p = qb(p0, p1, p2, u), q = qb(p0, p1, p2, Math.min(1, u + 0.02));
+      const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / L, ny = (q[0] - p[0]) / L;
+      const lw = (d.tebal * (1 - u * 0.75)) / 2;
+      kiri.push([p[0] + nx * lw, p[1] + ny * lw]); kanan.push([p[0] - nx * lw, p[1] - ny * lw]);
+    }
+    parts.push(<path key={`b${d.i}`} d={'M' + [...kiri, ...kanan.reverse()].map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L') + ' Z'} stroke="none" />);
+    // ruas (buku) batang
+    for (let k = 1; k < 11; k++) {
+      const u = k * 0.085, p = qb(p0, p1, p2, u), q = qb(p0, p1, p2, u + 0.01);
+      const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / L, ny = (q[0] - p[0]) / L;
+      const lw = (d.tebal * (1 - u * 0.75)) / 2 + 1.6;
+      parts.push(<line key={`n${d.i}-${k}`} x1={p[0] + nx * lw} y1={p[1] + ny * lw} x2={p[0] - nx * lw} y2={p[1] - ny * lw} strokeWidth={2.2} />);
+    }
+    // ranting + untaian daun di separuh atas, bergantian kiri-kanan
+    if (!isRoboh || r() > 0.3) {
+      const nr = Math.round(11 * Math.sqrt(tinggi / 920));
+      for (let k = 0; k < nr; k++) {
+        const u = 0.36 + (k / nr) * 0.64, p = qb(p0, p1, p2, Math.min(0.995, u));
+        const side = (k + d.i) % 2 ? 1 : -1;
+        const pj = (40 + u * 70 + r() * 30) * Math.sqrt(tinggi / 920); // ranting atas lebih panjang
+        parts.push(daunUntai(`d${d.i}-${k}`, p[0], p[1], side, (30 + r() * 16) * Math.sqrt(tinggi / 920), d.f + k, pj));
+        if (k > nr * 0.55) parts.push(daunUntai(`e${d.i}-${k}`, p[0], p[1], -side, 28 + r() * 12, d.f + k + 20, pj * 0.7));
+      }
+    }
+  }
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} fill={col} stroke={col}>
+      {parts}
+      {/* pangkal rumpun yang rapat + rebung */}
+      <ellipse cx={0} cy={0} rx={95 * lebar} ry={20} stroke="none" />
+      {Array.from({ length: 9 }, (_, i) => <rect key={`p${i}`} x={-70 * lebar + i * 16 * lebar} y={-40 - (i % 3) * 8} width={9} height={44 + (i % 3) * 8} stroke="none" />)}
+      {rebung && [[-90, 44], [80, 34], [-30, 26]].map(([rx, rh], i) => (
+        <path key={`r${i}`} d={`M ${rx - 11} 2 Q ${rx - 8} ${-rh * 0.6} ${rx + 1} ${-rh} Q ${rx + 8} ${-rh * 0.6} ${rx + 11} 2 Z`} stroke="none" />
+      ))}
+    </g>
+  );
+};
