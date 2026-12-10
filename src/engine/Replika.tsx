@@ -724,9 +724,9 @@ export const ReplikaKS16: React.FC = () => {
 };
 
 // ================================================================ Tawa Dari Jauh (video lengkap)
-const MBAH = { ...PRESET.nenek, rambut: 'terurai' as const, bungkuk: 8 };
+const MBAH = { ...PRESET.nenek, rambut: 'terurai' as const, bungkuk: 9 };
 const PisangKabur: React.FC<{ id: string; t: number; o?: number; col?: string; pohon: { x: number; y: number; s: number; tinggi?: number; seed?: number }[] }> = ({ id, t, o = 0.95, col = '#26130a', pohon }) => (
-  <g opacity={o}><Kabur id={id} kuat={2}>{pohon.map((p, i) => <PohonPisang key={i} x={p.x} y={p.y} s={p.s} t={t} col={col} seed={p.seed ?? i + 1} tinggi={p.tinggi ?? 260} kering={1} />)}</Kabur></g>
+  <g opacity={o}><Kabur id={id} kuat={2}>{pohon.map((p, i) => <PohonPisang key={i} x={p.x} y={p.y} s={p.s} t={t} col={col} seed={p.seed ?? i + 1} tinggi={p.tinggi ?? 260} kering={1} lebarDaun={1.7} />)}</Kabur></g>
 );
 const Gendong: React.FC<{ id: string }> = ({ id }) => <Bedong id={id} x={2} y={-1} s={0.3} rot={-20} />;
 
@@ -779,8 +779,8 @@ export const ReplikaTDJ02: React.FC = () => {
       <PisangKabur id="t02p" t={t} pohon={[{ x: 820, y: 1225, s: 1.7, tinggi: 260, seed: 5 }, { x: 1040, y: 1225, s: 1.3, tinggi: 280, seed: 8 }, { x: 620, y: 1225, s: 1.1, tinggi: 240, seed: 2 }]} />
       <Jemuran x1={222} x2={1025} y={1225} atas={735} kendur={-6} s={1.5} t={t} isi={[{ x: 470, jenis: 'popok' }, { x: 562, jenis: 'kaos' }, { x: 712, jenis: 'kaos', s: 0.9 }, { x: 937, jenis: 'kain' }]} />
       <PagarBambu x={0} y={1225} w={520} s={2.1} />
-      <Figure kind={MBAH} x={312} y={1225} s={5.8} dir={1} pose={{ ...POSE.berdiri, lean: 14, head: 10, aF: [60, 20], aB: [40, 30] }} />
-      <Figure kind="sari" x={725} y={1225} s={5.6} dir={-1} pose={{ ...POSE.membawa }} hold={<Gendong id="t02b" />} />
+      <Figure kind={MBAH} x={262} y={1225} s={5.8} dir={1} pose={{ ...POSE.berdiri, lean: 3, head: 12, aF: [62, 20], aB: [10, 10] }} />
+      <Figure kind="sari" x={760} y={1225} s={5.6} dir={-1} pose={{ ...POSE.membawa }} hold={<Gendong id="t02b" />} />
       <rect x={0} y={1225} width={1080} height={700} fill={INK} />
     </Bingkai>
   );
@@ -886,7 +886,7 @@ export const ReplikaTDJ10: React.FC = () => {
         <rect x={645} y={387} width={14} height={838} />
       </g>
       <PagarBambu x={390} y={1225} w={110} s={2.2} />
-      <Figure kind={MBAH} x={250} y={1225} s={6.6} dir={1} pose={{ ...POSE.berdiri, lean: 12, head: 14, aF: [30, 20], aB: [20, 20] }} />
+      <Figure kind={MBAH} x={250} y={1225} s={6.6} dir={1} pose={{ ...POSE.berdiri, lean: 3, head: 14, aF: [24, 14], aB: [10, 12] }} />
       <Figure kind="sari" x={862} y={1225} s={6.6} dir={-1} pose={{ ...POSE.berdiri, aF: [60, 30] }} />
       <rect x={0} y={1225} width={1080} height={700} fill={INK} />
     </Bingkai>
@@ -899,9 +899,9 @@ export const ReplikaTDJ12: React.FC = () => {
   return (
     <Bingkai judul="TAWA DARI JAUH">
       <Backdrop id="t12" lx={560} ly={800} r={800} floor={1225} bright={0.6} />
-      <rect x={0} y={0} width={1080} height={1225} fill="#0d0603" opacity={0.6} />
-      <rect x={380} y={400} width={332} height={825} fill="#d39a58" />
-      <Glow id="t12g" x={560} y={850} r={340} o={0.4} />
+      <rect x={0} y={0} width={1080} height={1225} fill="#0a0402" opacity={0.85} />
+      <rect x={380} y={400} width={332} height={825} fill="#c98a48" /><rect x={470} y={430} width={200} height={795} fill="#e2a862" opacity={0.6} />
+      <Glow id="t12g" x={560} y={850} r={300} o={0.3} />
       <rect x={887} y={475} width={193} height={262} fill="#e0a860" />
       <g fill="#1a0d06">{[0, 1, 2].map((i) => <rect key={i} x={935 + i * 52} y={475} width={10} height={262} />)}</g>
       <PagarBambu x={0} y={1225} w={130} s={2.6} />
@@ -926,7 +926,7 @@ export const ReplikaTDJ13: React.FC = () => {
       </g>
       <g stroke="#2a160a" strokeWidth={4}><line x1={747} y1={362} x2={747} y2={825} /><line x1={545} y1={600} x2={720} y2={600} /><line x1={775} y1={600} x2={950} y2={600} /></g>
       <g fill={INK}><rect x={0} y={1137} width={450} height={50} /><rect x={420} y={1180} width={24} height={250} /></g>
-      <Figure kind="sari" x={300} y={1137} s={6.4} dir={1} pose={{ ...POSE.timpuh, lean: 8, head: 4, aF: [70, 30], aB: [60, 30] }} />
+      <Figure kind="sari" x={290} y={1145} s={8} dir={1} pose={{ ...POSE.timpuh, lean: 4, head: 0, aF: [78, 22], aB: [66, 30] }} />
       <Crib x={450} y={1425} w={400} h={505} bars={7}><Bedong id="t13b" x={200} y={-375} s={3} /></Crib>
       <rect x={0} y={1425} width={1080} height={500} fill={INK} />
     </Bingkai>

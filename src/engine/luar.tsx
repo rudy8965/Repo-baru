@@ -496,8 +496,8 @@ const DaunPisang: React.FC<{ sudut: number; panjang: number; lebar: number; seed
  */
 export const PohonPisang: React.FC<{
   x: number; y: number; s?: number; t: number; col?: string; seed?: number;
-  tinggi?: number; tandan?: boolean; kering?: number; angin?: number;
-}> = ({ x, y, s = 1, t, col = INK, seed = 1, tinggi = 300, tandan = false, kering = 2, angin = 1 }) => {
+  tinggi?: number; tandan?: boolean; kering?: number; angin?: number; lebarDaun?: number;
+}> = ({ x, y, s = 1, t, col = INK, seed = 1, tinggi = 300, tandan = false, kering = 2, angin = 1, lebarDaun = 1 }) => {
   const r = acak(seed * 97);
   const ang = useAngin();
   const kuat = ang.kuat * angin;
@@ -509,7 +509,7 @@ export const PohonPisang: React.FC<{
   const daun = Array.from({ length: 7 }, (_, i) => ({
     sudut: [-62, -40, -20, 2, 22, 44, 66][i] + (r() - 0.5) * 10,
     panjang: tinggi * (0.85 + r() * 0.25),
-    lebar: tinggi * (0.085 + r() * 0.025),
+    lebar: tinggi * (0.085 + r() * 0.025) * lebarDaun,
     seed: seed * 13 + i,
     layu: i === 0 || i === 6 ? 0.4 + r() * 0.3 : r() * 0.2,
   }));
