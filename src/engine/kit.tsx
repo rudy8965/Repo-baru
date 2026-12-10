@@ -25,7 +25,8 @@ export const lin = (t: number, a: number, b: number, va: number, vb: number) =>
 export const Backdrop: React.FC<{
   id: string; lx: number; ly: number; r?: number; floor: number; bright?: number;
   tone?: 'amber' | 'dusk' | 'night' | 'flash';
-}> = ({ id, lx, ly, r = 900, floor, bright = 1, tone = 'amber' }) => {
+  lantaiTerang?: number; // 0..1 lantai di dekat lampu ikut terang (agar bayangan lantai terlihat)
+}> = ({ id, lx, ly, r = 900, floor, bright = 1, tone = 'amber', lantaiTerang = 0 }) => {
   const pal = {
     amber: ['#e2b56c', '#b77a35', '#6d3f19', '#2a160a', '#140a05'],
     dusk: ['#f0bf72', '#c4843a', '#7a4818', '#2e180a', '#120804'],
@@ -51,6 +52,18 @@ export const Backdrop: React.FC<{
       <rect width={W} height={H} fill={`url(#${id}-wall)`} opacity={bright} />
       <rect width={W} height={H} fill="#0a0503" opacity={1 - bright} />
       <rect y={floor} width={W} height={H - floor} fill={`url(#${id}-floor)`} />
+      {lantaiTerang > 0 && (
+        <>
+          <defs>
+            <radialGradient id={`${id}-fl`} cx={lx} cy={floor} r={Math.min(900, r * 0.8)} gradientTransform={`translate(0 ${floor}) scale(1 0.3) translate(0 ${-floor})`} gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor={pal[1]} stopOpacity={0.75 * lantaiTerang * bright} />
+              <stop offset="0.6" stopColor={pal[2]} stopOpacity={0.35 * lantaiTerang * bright} />
+              <stop offset="1" stopColor={pal[3]} stopOpacity={0} />
+            </radialGradient>
+          </defs>
+          <rect y={floor} width={W} height={H - floor} fill={`url(#${id}-fl)`} />
+        </>
+      )}
     </g>
   );
 };
@@ -111,9 +124,25 @@ export type Pose = {
   drop?: number; // turunkan pinggul (jongkok)
 };
 
+/**
+ * Pustaka pose. Sudut lengan/paha diukur dari arah bawah (+ = ke depan), siku/lutut = tekukan.
+ * Duduk di kursi: tinggi dudukan ±25 satuan dari lantai (kali s). Rebah: pakai POSE.berdiri + <Figure rot={-90}>.
+ */
 export const POSE = {
   berdiri: { lean: 2, head: 4, aF: [6, 8], aB: [-4, 6], lF: [3, 2], lB: [-3, 2] } as Pose,
+  duduk: { lean: 4, head: 6, aF: [30, 50], aB: [24, 56], lF: [88, 88], lB: [84, 84] } as Pose,
+  bersila: { lean: 6, head: 8, aF: [28, 60], aB: [24, 64], lF: [80, 166], lB: [74, 160] } as Pose,
+  jongkok: { lean: 32, head: 6, aF: [44, 30], aB: [36, 34], lF: [76, 152], lB: [68, 146] } as Pose,
+  terduduk: { lean: -22, head: 14, aF: [-36, -4], aB: [-44, -6], lF: [86, 6], lB: [80, 14] } as Pose,
+  kaget: { lean: -8, head: -12, aF: [128, 64], aB: [116, 60], lF: [10, 4], lB: [-14, 6] } as Pose,
+  menunjuk: { lean: 2, head: -2, aF: [94, 0], aB: [-4, 8], lF: [6, 3], lB: [-6, 3] } as Pose,
+  membawa: { lean: 0, head: 10, aF: [18, 84], aB: [12, 88], lF: [3, 2], lB: [-3, 2] } as Pose,
+  mengintip: { lean: 24, head: 14, aF: [64, 54], aB: [30, 40], lF: [12, 8], lB: [-16, 10] } as Pose,
+  meraih: { lean: 8, head: 2, aF: [82, 8], aB: [-6, 10], lF: [8, 4], lB: [-10, 5] } as Pose,
+  tunduk: { lean: 12, head: 34, aF: [40, 120], aB: [34, 124], lF: [3, 2], lB: [-3, 2] } as Pose,
+  takut: { lean: -4, head: 18, aF: [60, 110], aB: [50, 116], lF: [8, 14], lB: [-12, 16] } as Pose,
 };
+export type NamaPose = keyof typeof POSE;
 
 export const mixPose = (a: Pose, b: Pose, k: number): Pose => {
   const m = (x: number, y: number) => x + (y - x) * k;
@@ -218,7 +247,8 @@ export type NamaPreset = keyof typeof PRESET;
 export const Figure: React.FC<{
   x: number; y: number; s: number; dir?: 1 | -1; pose: Pose; kind: NamaPreset | Rupa;
   col?: string; hold?: React.ReactNode; holdBack?: React.ReactNode; opacity?: number;
-}> = ({ x, y, s: s0, dir = 1, pose: pose0, kind, col = INK, hold, holdBack, opacity = 1 }) => {
+  rot?: number; // putar seluruh tokoh di titik kaki (mis. 90 = rebah)
+}> = ({ x, y, s: s0, dir = 1, pose: pose0, kind, col = INK, hold, holdBack, opacity = 1, rot = 0 }) => {
   const R: Rupa = typeof kind === 'string' ? PRESET[kind] : kind;
   const tg = R.tinggi ?? 1, gm = R.gemuk ?? 1, bk = R.bungkuk ?? 0;
   const s = s0 * tg;
@@ -303,7 +333,7 @@ export const Figure: React.FC<{
   );
 
   return (
-    <g transform={`translate(${x} ${y}) scale(${s * dir} ${s})`} fill={col} stroke={col} opacity={opacity}>
+    <g transform={`translate(${x} ${y})${rot ? ` rotate(${rot * dir})` : ''} scale(${s * dir} ${s})`} fill={col} stroke={col} opacity={opacity}>
       {holdBack}
       {/* lengan belakang */}
       {line(S, AB.el, 4.8)}{line(AB.el, AB.hd, 4)}<circle cx={AB.hd[0]} cy={AB.hd[1]} r={2.5} stroke="none" />
@@ -353,3 +383,45 @@ export const Gunting: React.FC<{ s?: number; glint?: number }> = ({ s = 1, glint
     {glint > 0 && <line x1={0.3} y1={8} x2={0.6} y2={14} stroke="#ffe7b0" strokeWidth={0.5} opacity={glint} />}
   </g>
 );
+
+
+/**
+ * Bayangan tokoh/benda dari satu lampu. Bungkus elemen (mis. <Figure>) dengan ini:
+ *   <Bayangan id="b1" lampu={{ x: 760, y: 545 }} lantai={1215} di={sx} dinding={1.35}><Figure .../></Bayangan>
+ * - Bayangan lantai: jatuh menjauhi lampu, makin panjang kalau lampu makin rendah atau makin jauh ke samping.
+ * - Bayangan dinding (opsional, untuk dalam ruangan): bentuk tokoh diperbesar dari titik lampu, kabur, terpotong di garis lantai.
+ * Elemen aslinya digambar di atas bayangan.
+ */
+export const Bayangan: React.FC<{
+  id: string; lampu: { x: number; y: number }; lantai: number; di: number;
+  dinding?: number; kuatLantai?: number; kuatDinding?: number; children: React.ReactNode;
+}> = ({ id, lampu, lantai, di, dinding, kuatLantai = 0.6, kuatDinding = 0.32, children }) => {
+  const H = Math.max(80, lantai - lampu.y);
+  const kx = Math.max(-2.6, Math.min(2.6, ((di - lampu.x) / H) * 1.1));
+  const ky = 0.16;
+  const f = dinding ?? 1;
+  return (
+    <g>
+      <defs>
+        {[['bl', 3], ['bw', 7]].map(([k, sd]) => (
+          <filter key={k} id={`${id}-${k}`} x="-60%" y="-60%" width="220%" height="220%">
+            <feFlood floodColor="#050201" />
+            <feComposite in2="SourceAlpha" operator="in" />
+            <feGaussianBlur stdDeviation={sd} />
+          </filter>
+        ))}
+        <clipPath id={`${id}-cw`}><rect x={-5000} y={-5000} width={10000} height={5000 + lantai} /></clipPath>
+        <clipPath id={`${id}-cf`}><rect x={-5000} y={lantai - 2} width={10000} height={5000} /></clipPath>
+      </defs>
+      {dinding && (
+        <g clipPath={`url(#${id}-cw)`} opacity={kuatDinding}>
+          <g filter={`url(#${id}-bw)`}><g transform={`matrix(${f} 0 0 ${f} ${lampu.x * (1 - f)} ${lampu.y * (1 - f)})`}>{children}</g></g>
+        </g>
+      )}
+      <g clipPath={`url(#${id}-cf)`} opacity={kuatLantai}>
+        <g filter={`url(#${id}-bl)`}><g transform={`matrix(1 0 ${-kx} ${-ky} ${kx * lantai} ${(1 + ky) * lantai})`}>{children}</g></g>
+      </g>
+      {children}
+    </g>
+  );
+};

@@ -217,3 +217,59 @@ export const Baju: React.FC<{ s?: number }> = ({ s = 1 }) => (
     <path d="M -14 0 L -26 8 L -20 18 L -12 13 L -12 38 L 12 38 L 12 13 L 20 18 L 26 8 L 14 0 L 6 0 Q 0 6 -6 0 Z" fill="#f2ead8" />
   </g>
 );
+
+/** Pintu berengsel kiri. buka 0..1 (0 tertutup). Cahaya dari dalam keluar ke lantai saat terbuka. */
+export const Pintu: React.FC<{ id: string; x: number; y: number; w?: number; h?: number; buka?: number; cahaya?: number; dalam?: string }> = ({ id, x, y, w = 200, h = 420, buka = 0, cahaya = 1, dalam = '#ffcf85' }) => {
+  const a = buka * 80;
+  const lebar = w * Math.cos((a * Math.PI) / 180);
+  const sp = buka * cahaya;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <defs>
+        <linearGradient id={`${id}-sp`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={dalam} stopOpacity={0.55 * sp} /><stop offset="1" stopColor={dalam} stopOpacity={0} /></linearGradient>
+      </defs>
+      {/* lubang pintu: gelap, terang kalau ada cahaya di dalam */}
+      <rect x={0} y={-h} width={w} height={h} fill="#0b0503" />
+      <rect x={0} y={-h} width={w} height={h} fill={dalam} opacity={0.75 * sp} />
+      {/* cahaya tumpah ke lantai */}
+      {sp > 0 && <path d={`M 0 0 L ${w} 0 L ${w * 1.9} ${h * 0.45} L ${-w * 0.6} ${h * 0.45} Z`} fill={`url(#${id}-sp)`} />}
+      {/* daun pintu */}
+      <path d={`M 0 ${-h} L ${lebar} ${-h + a * 0.25} L ${lebar} ${-a * 0.18} L 0 0 Z`} fill={INK} />
+      {lebar > 30 && <circle cx={lebar - 22} cy={-h * 0.48} r={6} fill="#3a2010" />}
+      {/* kusen */}
+      <rect x={-18} y={-h - 18} width={w + 36} height={18} fill={INK} />
+      <rect x={-18} y={-h} width={18} height={h} fill={INK} /><rect x={w} y={-h} width={18} height={h} fill={INK} />
+    </g>
+  );
+};
+
+/** Kursi kayu (sisi samping), dudukan setinggi ±25 satuan tokoh kali s (s = skala tokoh). */
+export const Kursi: React.FC<{ x: number; y: number; s: number; dir?: 1 | -1 }> = ({ x, y, s, dir = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s * dir} ${s})`} fill={INK}>
+    <rect x={-12} y={-25.5} width={26} height={3} /><rect x={-11} y={-25} width={2.6} height={25} /><rect x={10} y={-25} width={2.6} height={25} />
+    <rect x={-13} y={-58} width={3} height={33} /><rect x={-13} y={-58} width={4} height={3} /><rect x={-12.5} y={-48} width={3} height={2} />
+  </g>
+);
+
+/** Meja kayu sederhana. */
+export const Meja: React.FC<{ x: number; y: number; w: number; h: number }> = ({ x, y, w, h }) => (
+  <g transform={`translate(${x} ${y})`} fill={INK}>
+    <rect x={0} y={-h} width={w} height={14} /><rect x={10} y={-h} width={12} height={h} /><rect x={w - 22} y={-h} width={12} height={h} />
+    <rect x={10} y={-h * 0.3} width={w - 20} height={6} />
+  </g>
+);
+
+/** Lampu minyak berdiri (teplok di meja/lantai). */
+export const Teplok: React.FC<{ id: string; x: number; y: number; s?: number; t: number }> = ({ id, x, y, s = 1, t }) => {
+  const n = Math.sin(t * 23) * 0.5 + Math.sin(t * 37 + 1) * 0.3 + Math.sin(t * 11) * 0.2;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <Glow id={`${id}-g`} x={0} y={-70} r={240} o={0.3 * (1 + n * 0.08)} />
+      <Glow id={`${id}-g2`} x={0} y={-62} r={44} o={0.55} c="#ffe6b0" />
+      <path d="M -24 0 L 24 0 L 18 -10 L 22 -34 C 22 -44 -22 -44 -22 -34 L -18 -10 Z" fill={INK} />
+      <path d="M -10 -42 C -16 -56 -14 -84 -8 -96 L 8 -96 C 14 -84 16 -56 10 -42 Z" fill="#f3d7a0" opacity={0.28} stroke={INK} strokeWidth={2} />
+      <ellipse cx={n * 0.6} cy={-62} rx={3.6} ry={9 + n * 2.4} fill="#ffd27a" opacity={0.95} />
+      <ellipse cx={n * 0.4} cy={-59} rx={1.7} ry={4.4} fill="#fff4d6" />
+    </g>
+  );
+};

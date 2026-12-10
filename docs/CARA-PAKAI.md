@@ -21,6 +21,15 @@ Narasi (teks) + voice over. Latar, tokoh, gerak, dan kamera dirancang dari isi n
 ## Bahan yang tersedia (`src/engine/`)
 - **Tokoh** (`kit.tsx`, `<Figure kind=... pose=...>`): sari, bayu, ibu, gadis, nenek, kakek, bapak, pemuda, petani, anakLaki, anakPerempuan, kuntilanak.
   Rupa sendiri: `kind={{ badan, rambut, bawah, atasan, tinggi, gemuk, bungkuk }}`. Lihat semua di komposisi `GaleriTokoh`.
-- **Gerak**: `POSE.berdiri`, `gait(fase)` jalan, `runKain(fase)` lari kecil berkain, `poseAt(t, [[detik, pose], ...])` pose berkunci, `mixPose` untuk peralihan halus.
-- **Properti** (`props.tsx`): jendela bertirai, jendela teralis, lampu minyak (api berkedip), ranjang bayi, dipan, lemari laci, rumah, pohon pisang, bakul, baju, bayangan daun.
+- **Gerak**: `POSE.` berdiri, duduk (pakai `<Kursi>`), bersila, jongkok, terduduk, kaget, menunjuk, membawa, mengintip, meraih, tunduk, takut;
+  `gait(fase)` jalan, `runKain(fase)` lari kecil berkain, `poseAt(t, [[detik, pose], ...])` pose berkunci, `mixPose` peralihan halus,
+  `<Figure rot={-90}>` rebah. Lihat komposisi `GaleriGerak`.
+- **Bayangan**: bungkus tokoh dengan `<Bayangan id lampu={{x,y}} lantai={y} di={xTokoh} dinding={1.4}>` — bayangan lantai condong menjauhi lampu,
+  bayangan dinding membesar dari titik lampu. `Backdrop lantaiTerang={1}` membuat lantai dekat lampu terang agar bayangan terlihat. Contoh: `UjiBayangan`.
+- **Properti** (`props.tsx`): jendela bertirai, jendela teralis, lampu minyak gantung dan teplok (api berkedip), pintu (bisa dibuka, cahaya tumpah), kursi, meja,
+  ranjang bayi, dipan, lemari laci, rumah, pohon pisang, bakul, baju, bayangan daun.
+- **Latar luar** (`luar.tsx`): langit (senja/malam/subuh, bulan, bintang), gunung, barisan pohon, beringin, kelapa, bambu, rumah jauh, tiang listrik + kabel,
+  pagar bambu, nisan, kamboja, sumur, langgar, gubuk, sawah, jalan tanah, semak/ilalang depan, kabut.
+  Paralaks: `<Lapis k={0..1+} pan={geser}>`. Latar siap pakai: `LatarDesa`, `LatarHutan`, `LatarMakam`, `LatarSawah` (+ `LatarDepan` sesudah tokoh).
+- **Aturan**: kalau narasi butuh aset yang belum ada, buat aset baru di `src/engine/` (bukan di folder video) supaya bisa dipakai lagi.
 - **Kamera dan latar**: `Cam` (zoom/geser), `Backdrop` (amber, dusk, night, flash), `Glow`, `key(t, ...)` animasi berkunci.
