@@ -1,0 +1,21 @@
+{
+  "name": "tawa-dari-jauh",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Tawa3 out/tawa-dari-jauh-3.mp4 --crf=18",
+    "thumb": "remotion still src/index.ts ThumbTawa3 out/thumb-tawa-3.png"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "^5.6.0"
+  }
+}

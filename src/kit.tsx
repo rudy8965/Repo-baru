@@ -1,0 +1,309 @@
+import React from 'react';
+import { interpolate, Easing, useCurrentFrame } from 'remotion';
+
+export const W = 1080;
+export const H = 1920;
+export const FPS = 60;
+export const INK = '#170c06';
+
+export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+export const ease = (t: number) => Easing.inOut(Easing.cubic)(clamp(t));
+/** interpolasi berkunci dengan easing halus; keys = [[detik, nilai], ...] */
+export const key = (t: number, keys: [number, number][]) => {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1] = keys[i];
+    const [t0, v0] = keys[i - 1];
+    if (t <= t1) return v0 + (v1 - v0) * ease((t - t0) / (t1 - t0 || 1));
+  }
+  return keys[keys.length - 1][1];
+};
+export const lin = (t: number, a: number, b: number, va: number, vb: number) =>
+  interpolate(t, [a, b], [va, vb], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+
+/** Latar kelir: dinding amber dengan sumber cahaya hangat, butiran, vinyet, lantai gelap. */
+export const Backdrop: React.FC<{
+  id: string; lx: number; ly: number; r?: number; floor: number; bright?: number;
+  tone?: 'amber' | 'dusk' | 'night' | 'flash';
+}> = ({ id, lx, ly, r = 900, floor, bright = 1, tone = 'amber' }) => {
+  const pal = {
+    amber: ['#e2b56c', '#b77a35', '#6d3f19', '#2a160a', '#140a05'],
+    dusk: ['#f0bf72', '#c4843a', '#7a4818', '#2e180a', '#120804'],
+    night: ['#b88444', '#7c4e22', '#3c220e', '#1a0d06', '#0b0503'],
+    flash: ['#d7a861', '#a26a2e', '#4e2c12', '#140a05', '#070302'],
+  }[tone];
+  return (
+    <g>
+      <defs>
+        <radialGradient id={`${id}-wall`} cx={lx} cy={ly} r={r} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor={pal[0]} />
+          <stop offset="0.3" stopColor={pal[1]} />
+          <stop offset="0.62" stopColor={pal[2]} />
+          <stop offset="0.9" stopColor={pal[3]} />
+          <stop offset="1" stopColor={pal[4]} />
+        </radialGradient>
+        <linearGradient id={`${id}-floor`} x1="0" y1={floor} x2="0" y2={H} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#1b0d07" />
+          <stop offset="0.45" stopColor="#0d0604" />
+          <stop offset="1" stopColor="#040201" />
+        </linearGradient>
+      </defs>
+      <rect width={W} height={H} fill={`url(#${id}-wall)`} opacity={bright} />
+      <rect width={W} height={H} fill="#0a0503" opacity={1 - bright} />
+      <rect y={floor} width={W} height={H - floor} fill={`url(#${id}-floor)`} />
+    </g>
+  );
+};
+
+/** Butiran kertas dan vinyet di atas seluruh gambar. */
+export const Grain: React.FC<{ id: string; dark?: number; w?: number; h?: number }> = ({ id, dark = 0.55, w: GW = W, h: GH = H }) => {
+  const f = useCurrentFrame();
+  return (
+    <g pointerEvents="none">
+      <defs>
+        <filter id={`${id}-gr`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85 0.35" numOctaves={2} seed={Math.floor(f / 2) % 7} />
+          <feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.07  0 0 0 0 0.03  0 0 0 0.55 -0.12" />
+        </filter>
+        <radialGradient id={`${id}-vg`} cx="0.5" cy="0.36" r="0.75">
+          <stop offset="0.45" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity={dark} />
+        </radialGradient>
+        <linearGradient id={`${id}-top`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#000" stopOpacity="0.55" />
+          <stop offset="0.12" stopColor="#000" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width={GW} height={GH} filter={`url(#${id}-gr)`} />
+      <rect width={GW} height={GH} fill={`url(#${id}-vg)`} />
+      <rect width={GW} height={GH} fill={`url(#${id}-top)`} />
+    </g>
+  );
+};
+
+/** Lingkaran cahaya lembut (pendar lampu). */
+export const Glow: React.FC<{ id: string; x: number; y: number; r: number; o?: number; c?: string }> = ({ id, x, y, r, o = 0.5, c = '#ffd895' }) => (
+  <g>
+    <defs>
+      <radialGradient id={id}>
+        <stop offset="0" stopColor={c} stopOpacity={o} />
+        <stop offset="1" stopColor={c} stopOpacity={0} />
+      </radialGradient>
+    </defs>
+    <circle cx={x} cy={y} r={r} fill={`url(#${id})`} />
+  </g>
+);
+
+/** Kamera: zoom di sekitar titik (cx, cy) + geser. */
+export const Cam: React.FC<{ z?: number; cx?: number; cy?: number; dx?: number; dy?: number; children: React.ReactNode }> = ({ z = 1, cx = W / 2, cy = 700, dx = 0, dy = 0, children }) => (
+  <g transform={`translate(${cx + dx} ${cy + dy}) scale(${z}) translate(${-cx} ${-cy})`}>{children}</g>
+);
+
+// ---------------------------------------------------------------- tokoh
+
+export type Pose = {
+  lean: number; // condong badan (derajat, + ke depan)
+  head: number; // tunduk kepala relatif badan
+  aF: [number, number]; // lengan depan: bahu (dari bawah, + ke depan), siku
+  aB: [number, number];
+  lF: [number, number]; // kaki depan: paha (dari bawah, + ke depan), lutut (tekuk)
+  lB: [number, number];
+  drop?: number; // turunkan pinggul (jongkok)
+};
+
+export const POSE = {
+  berdiri: { lean: 2, head: 4, aF: [6, 8], aB: [-4, 6], lF: [3, 2], lB: [-3, 2] } as Pose,
+};
+
+export const mixPose = (a: Pose, b: Pose, k: number): Pose => {
+  const m = (x: number, y: number) => x + (y - x) * k;
+  return {
+    lean: m(a.lean, b.lean), head: m(a.head, b.head),
+    aF: [m(a.aF[0], b.aF[0]), m(a.aF[1], b.aF[1])], aB: [m(a.aB[0], b.aB[0]), m(a.aB[1], b.aB[1])],
+    lF: [m(a.lF[0], b.lF[0]), m(a.lF[1], b.lF[1])], lB: [m(a.lB[0], b.lB[0]), m(a.lB[1], b.lB[1])],
+    drop: m(a.drop ?? 0, b.drop ?? 0),
+  };
+};
+/** pose berkunci: [[detik, pose], ...] */
+export const poseAt = (t: number, keys: [number, Pose][]): Pose => {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    if (t <= keys[i][0]) return mixPose(keys[i - 1][1], keys[i][1], ease((t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0])));
+  }
+  return keys[keys.length - 1][1];
+};
+/** lari kecil perempuan berkain: langkah pendek-cepat, lutut menekuk halus, lengan menekuk mengayun */
+export const runKain = (ph: number): Pose => {
+  const s = Math.sin(ph);
+  // tekukan lutut halus: paling besar saat kaki berayun ke depan (bukan patah)
+  const flex = (p: number) => 12 + 46 * Math.pow(0.5 + 0.5 * Math.sin(p - 1.1), 2);
+  return {
+    lean: 15 + Math.sin(ph * 2) * 1.5, head: -6 - Math.sin(ph * 2) * 1.5,
+    aF: [-s * 40 + 4, 48 + Math.max(0, -s) * 26],
+    aB: [s * 40 + 4, 48 + Math.max(0, s) * 26],
+    lF: [s * 31, flex(ph)],
+    lB: [-s * 31, flex(ph + Math.PI)],
+  };
+};
+/** siklus jalan/lari */
+export const gait = (ph: number, run = 0): Pose => {
+  const s = Math.sin(ph), c = Math.cos(ph);
+  const A = 22 + run * 18;
+  return {
+    lean: 3 + run * 14, head: 2 - run * 4,
+    aF: [-s * (16 + run * 30), 14 + run * 50 + Math.max(0, -s) * 10],
+    aB: [s * (16 + run * 30), 14 + run * 50 + Math.max(0, s) * 10],
+    lF: [s * A, 6 + Math.max(0, -c) * (22 + run * 40)],
+    lB: [-s * A, 6 + Math.max(0, c) * (22 + run * 40)],
+    drop: run * 2,
+  };
+};
+
+const rad = (d: number) => (d * Math.PI) / 180;
+type V = [number, number];
+const hull = (pts: V[]): V[] => {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o: V, a: V, b: V) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo: V[] = [], up: V[] = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of [...p].reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return [...lo.slice(0, -1), ...up.slice(0, -1)];
+};
+const poly = (pts: V[]) => 'M' + pts.map((p) => p.map((v) => v.toFixed(2)).join(' ')).join(' L') + ' Z';
+/** bentuk halus (kurva) melalui titik-titik tertutup */
+const smooth = (pts: V[]) => {
+  const n = pts.length; let d = '';
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    if (i === 0) d += `M${p1[0].toFixed(2)} ${p1[1].toFixed(2)}`;
+    const c1: V = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2: V = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(2)} ${c1[1].toFixed(2)} ${c2[0].toFixed(2)} ${c2[1].toFixed(2)} ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
+  }
+  return d + ' Z';
+};
+
+/**
+ * Tokoh siluet. Satuan: tinggi berdiri ±100, (x,y) = titik kaki di lantai, s = piksel per satuan.
+ * kind 'sari' = perempuan bersanggul berkain panjang; 'bayu' = laki-laki berkemeja panjang, celana.
+ */
+export const Figure: React.FC<{
+  x: number; y: number; s: number; dir?: 1 | -1; pose: Pose; kind: 'sari' | 'bayu';
+  col?: string; hold?: React.ReactNode; holdBack?: React.ReactNode; opacity?: number;
+}> = ({ x, y, s, dir = 1, pose, kind, col = INK, hold, holdBack, opacity = 1 }) => {
+  const TH = 23, SH = 23, TO = 31, UA = 16, FA = 15;
+  const leg = (h: number, k: number) => {
+    const knee: V = [Math.sin(rad(h)) * TH, Math.cos(rad(h)) * TH];
+    const ank: V = [knee[0] + Math.sin(rad(h - k)) * SH, knee[1] + Math.cos(rad(h - k)) * SH];
+    return { knee, ank };
+  };
+  const LF = leg(...pose.lF), LB = leg(...pose.lB);
+  const hipH = Math.max(LF.ank[1], LB.ank[1]) + 2.5;
+  const P: V = [0, -hipH];
+  const add = (a: V, b: V): V => [a[0] + b[0], a[1] + b[1]];
+  const kF = add(P, LF.knee), fF = add(P, LF.ank), kB = add(P, LB.knee), fB = add(P, LB.ank);
+  const L = rad(pose.lean);
+  const up: V = [Math.sin(L), -Math.cos(L)];
+  const nrm: V = [Math.cos(L), Math.sin(L)]; // tegak lurus badan (ke depan)
+  const S = add(P, [up[0] * TO, up[1] * TO]);
+  const HA = rad(pose.lean + pose.head);
+  const hUp: V = [Math.sin(HA), -Math.cos(HA)];
+  const C = add(S, [hUp[0] * 10.5 + Math.cos(HA) * 1.2, hUp[1] * 10.5 + Math.sin(HA) * 1.2]);
+  const arm = (a: number, e: number) => {
+    const el = add(S, [Math.sin(rad(a)) * UA, Math.cos(rad(a)) * UA]);
+    const hd = add(el, [Math.sin(rad(a + e)) * FA, Math.cos(rad(a + e)) * FA]);
+    return { el, hd };
+  };
+  const AF = arm(...pose.aF), AB = arm(...pose.aB);
+  const at = (p: V, f: number, n: number): V => [p[0] + up[0] * f + nrm[0] * n, p[1] + up[1] * f + nrm[1] * n];
+
+  const line = (a: V, b: V, w: number, k?: string) => (
+    <line key={k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} strokeWidth={w} strokeLinecap="round" />
+  );
+  const foot = (f: V, k: string) => <path key={k} d={poly([[f[0] - 2.2, f[1] - 2.6], [f[0] + 5.8, f[1] - 0.6], [f[0] + 5.8, f[1] + 1.2], [f[0] - 2.4, f[1] + 1.2]])} />;
+  const w = kind === 'sari';
+
+  // badan
+  const torso = w
+    ? smooth([at(P, -1, -7.2), at(P, 9, -6), at(P, 18, -6.2), at(P, 27, -6.8), at(P, 32, -3.4), at(P, 32, 3.6), at(P, 27, 7.4), at(P, 18, 6.4), at(P, 9, 6), at(P, -1, 7)])
+    : smooth([at(P, -13, -8.6), at(P, 4, -6), at(P, 22, -6.6), at(P, 30, -5.6), at(P, 32, 0), at(P, 30, 5.8), at(P, 22, 6.4), at(P, 4, 6.2), at(P, -13, 8.8), at(P, -14.5, 0)]);
+
+  // kain panjang (sari) – menutup kaki sampai mata kaki
+  const skirt = w ? poly(hull([at(P, 1, -6.6), at(P, 1, 6.6), [kF[0] + 4.6, kF[1]], [kF[0] - 4.4, kF[1]], [kB[0] + 4.4, kB[1]], [kB[0] - 4.6, kB[1]],
+    [fF[0] + 4.2, fF[1] - 3.5], [fF[0] - 4.2, fF[1] - 3.5], [fB[0] + 4.2, fB[1] - 3.5], [fB[0] - 4.2, fB[1] - 3.5]])) : '';
+
+  const neckA = at(S, -1, 0.6);
+  const neckB: V = [C[0] - hUp[0] * 5, C[1] - hUp[1] * 5];
+  const face = (
+    <g>
+      {/* kepala: tengkorak + dagu sedikit menonjol ke depan */}
+      <ellipse cx={C[0]} cy={C[1]} rx={6.4} ry={7} transform={`rotate(${pose.lean + pose.head} ${C[0]} ${C[1]})`} />
+      <ellipse cx={C[0] + Math.cos(HA) * 3.2 - hUp[0] * 3.4} cy={C[1] + Math.sin(HA) * 3.2 - hUp[1] * 3.4} rx={3.4} ry={3.2} />
+      {w ? (
+        <>
+          <circle cx={C[0] + hUp[0] * 8.6 - Math.cos(HA) * 1.2} cy={C[1] + hUp[1] * 8.6 - Math.sin(HA) * 1.2} r={3.7} />
+          <circle cx={C[0] - Math.cos(HA) * 0.6} cy={C[1] - Math.sin(HA) * 0.6} r={6.6} />
+        </>
+      ) : (
+        <path d={smooth([
+          [C[0] - Math.cos(HA) * 6.8 + hUp[0] * 0.5, C[1] - Math.sin(HA) * 6.8 + hUp[1] * 0.5],
+          [C[0] - Math.cos(HA) * 4 + hUp[0] * 6.8, C[1] - Math.sin(HA) * 4 + hUp[1] * 6.8],
+          [C[0] + Math.cos(HA) * 3 + hUp[0] * 7.6, C[1] + Math.sin(HA) * 3 + hUp[1] * 7.6],
+          [C[0] + Math.cos(HA) * 6.6 + hUp[0] * 4.2, C[1] + Math.sin(HA) * 6.6 + hUp[1] * 4.2],
+          [C[0] + hUp[0] * 2, C[1] + hUp[1] * 2],
+        ])} />
+      )}
+    </g>
+  );
+
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s * dir} ${s})`} fill={col} stroke={col} opacity={opacity}>
+      {holdBack}
+      {/* lengan belakang */}
+      {line(S, AB.el, 4.8)}{line(AB.el, AB.hd, 4)}<circle cx={AB.hd[0]} cy={AB.hd[1]} r={2.5} stroke="none" />
+      {/* kaki */}
+      {line(P, kB, w ? 7 : 8.4)}{line(kB, fB, w ? 5.4 : 6.6)}{foot(fB, 'fb')}
+      {line(P, kF, w ? 7 : 8.4)}{line(kF, fF, w ? 5.4 : 6.6)}{foot(fF, 'ff')}
+      {w && <path d={skirt} stroke="none" />}
+      <path d={torso} stroke="none" />
+      {line(neckA, neckB, 4.2)}
+      {face}
+      {/* lengan depan */}
+      {line(S, AF.el, 5)}{line(AF.el, AF.hd, 4.2)}
+      <g transform={`translate(${AF.hd[0]} ${AF.hd[1]}) rotate(${-(pose.aF[0] + pose.aF[1])})`} stroke="none">
+        <ellipse cx={0} cy={1.4} rx={2.3} ry={3.2} />
+        {/* jari */}
+        <path d="M -1.6 2.6 L -2.2 6.2 M -0.4 3 L -0.6 6.8 M 0.8 3 L 1.1 6.6 M 1.9 2.4 L 2.7 5.6" stroke={col} strokeWidth={0.8} strokeLinecap="round" fill="none" />
+        {hold}
+      </g>
+    </g>
+  );
+};
+
+/** bedong bayi putih bercahaya */
+export const Bedong: React.FC<{ id: string; x: number; y: number; s: number; rot?: number; gunting?: number; o?: number }> = ({ id, x, y, s, rot = 0, gunting = 0, o = 1 }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s} ${s * 0.8})`} opacity={o}>
+    <defs>
+      <filter id={`${id}-bl`} x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="3" /></filter>
+      <radialGradient id={`${id}-g`} cx="0.45" cy="0.4" r="0.7"><stop offset="0" stopColor="#fbf6ea" /><stop offset="1" stopColor="#d9d0bd" /></radialGradient>
+    </defs>
+    <path d="M -46 0 C -46 -14 -36 -20 -27 -18 C -20 -24 30 -24 44 -10 C 52 -2 46 12 30 16 C 10 20 -24 20 -34 14 C -44 12 -46 6 -46 0 Z" fill="#fff4dc" opacity={0.6} filter={`url(#${id}-bl)`} />
+    <path d="M -46 0 C -46 -14 -36 -20 -27 -18 C -20 -24 30 -24 44 -10 C 52 -2 46 12 30 16 C 10 20 -24 20 -34 14 C -44 12 -46 6 -46 0 Z" fill={`url(#${id}-g)`} />
+    {gunting > 0 && (
+      <g transform="translate(-6 -10) scale(0.5)" opacity={gunting} stroke={INK} fill="none" strokeWidth={2.6}>
+        <circle cx={-4} cy={-3} r={3.6} /><circle cx={-4} cy={5} r={3.6} /><path d="M 0 -1 L 12 3 M 0 3 L 12 -1" />
+      </g>
+    )}
+  </g>
+);
+
+/** gunting kecil siluet (dipegang tangan) */
+export const Gunting: React.FC<{ s?: number; glint?: number }> = ({ s = 1, glint = 0 }) => (
+  <g transform={`scale(${s})`}>
+    <g stroke={INK} fill="none" strokeWidth={0.9}>
+      <circle cx={-1.6} cy={5} r={1.7} /><circle cx={1.6} cy={5} r={1.7} />
+    </g>
+    <path d="M -0.6 6.2 L 0.4 15 L 0.9 15 L 0.4 6.2 Z M 0.6 6.2 L -0.2 15 L -0.7 15 L -0.2 6.2 Z" fill={INK} />
+    {glint > 0 && <line x1={0.3} y1={8} x2={0.6} y2={14} stroke="#ffe7b0" strokeWidth={0.5} opacity={glint} />}
+  </g>
+);
