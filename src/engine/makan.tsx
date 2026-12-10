@@ -214,12 +214,12 @@ export const SinarPagi: React.FC<{ id: string; x: number; y: number; w: number; 
 );
 
 /** Lampu gantung yang bisa berayun (ayun = derajat) — dipakai di atas meja makan. */
-export const LampuAyun: React.FC<{ id: string; x: number; y: number; s?: number; t: number; ayun?: number; nyala?: number }> = ({ id, x, y, s = 1, t, ayun = 0, nyala = 1 }) => {
+export const LampuAyun: React.FC<{ id: string; x: number; y: number; s?: number; t: number; ayun?: number; nyala?: number; tali?: number }> = ({ id, x, y, s = 1, t, ayun = 0, nyala = 1, tali = 400 }) => {
   const n = Math.sin(t * 23) * 0.5 + Math.sin(t * 37 + 1) * 0.3;
   const a = ayun * Math.sin(t * 2.4);
   return (
     <g transform={`translate(${x} ${y}) rotate(${a}) scale(${s})`}>
-      <line x1={0} y1={-400} x2={0} y2={0} stroke={INK} strokeWidth={4} />
+      <line x1={0} y1={-tali} x2={0} y2={0} stroke={INK} strokeWidth={4} />
       {nyala > 0 && <Glow id={`${id}-g`} x={0} y={50} r={420} o={0.42 * nyala * (1 + n * 0.04)} />}
       {nyala > 0 && <Glow id={`${id}-g2`} x={0} y={46} r={70} o={0.6 * nyala} c="#ffe6b0" />}
       <path d="M -70 40 L -16 0 L 16 0 L 70 40 Z" fill={INK} />

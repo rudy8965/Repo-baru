@@ -12,4 +12,5 @@ export const piringKeempat: Cerita = {
   shots: SHOTS,
   subs: subs as Sub[],
   Thumb: ThumbPiringKeempat,
+  thumbTegak: true,
 };

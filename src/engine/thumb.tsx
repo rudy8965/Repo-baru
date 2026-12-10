@@ -35,3 +35,18 @@ export const ThumbKelir: React.FC<{ baris: string[]; sub?: string; children: Rea
     </svg>
   </AbsoluteFill>
 );
+
+/** Thumbnail vertikal 9:16 (1080x1920): ilustrasi penuh + judul Special Elite besar di atas. */
+export const ThumbKelirTegak: React.FC<{ baris: string[]; sub?: string; y?: number; children: React.ReactNode }> = ({ baris, sub, y = 330, children }) => (
+  <AbsoluteFill style={{ background: '#050201' }}>
+    <Fonts />
+    <svg width={1080} height={1920} viewBox="0 0 1080 1920">
+      {children}
+      <g fontFamily="SpecialElite" fill="#f4e7cb" textAnchor="middle" style={{ filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.95))' }}>
+        {baris.map((b, i) => <text key={i} x={540} y={y + i * 150} fontSize={140} letterSpacing={4}>{b}</text>)}
+        {sub && <text x={540} y={y + (baris.length - 1) * 150 + 90} fontSize={44} letterSpacing={8} fill="#e3a65a">{sub}</text>}
+      </g>
+      <Grain id="tgrt" dark={0.5} w={1080} h={1920} />
+    </svg>
+  </AbsoluteFill>
+);

@@ -17,7 +17,8 @@ export type Cerita = {
   sfx?: string; // efek suara (opsional), mis. "piring-keempat/sfx.m4a" — dibuat dengan scripts/sfx_lib.py
   shots: Shot[];
   subs: Sub[];
-  Thumb?: React.FC; // thumbnail 1280x720
+  Thumb?: React.FC; // thumbnail 1280x720 (atau 1080x1920 kalau thumbTegak)
+  thumbTegak?: boolean; // thumbnail vertikal 9:16
 };
 
 let fontsReady: Promise<void> | null = null;
