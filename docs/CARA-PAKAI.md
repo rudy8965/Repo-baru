@@ -49,3 +49,6 @@ Dibuat mengikuti Penjaga Lilin, Kurang Selembar, Tawa Dari Jauh. Pembanding asli
 ## Aset jalan hutan & truk (`truk.tsx`)
 Dibuat untuk Penumpang Hujan: `Truk` (samping: sorot lampu, bak kayu, pintu, asap, lampu rem, isi jendela), `TrukBelakang`, `KabinPotong` (kabin tampak potong: bohlam, setir, wiper), `KacaDepan` (pandangan sopir), `Spion`, `PedalRem`, `SetirDekat`, `Hujan`, `kilat`/`Kilat`, `Percikan`, `Genangan`, `JalanHutan`, `TeksKetuk`, `KilasBalik` (sepia).
 Tokoh: preset `jatmiko`; `<Figure wajah="#e4e6e2" senyum={0..1}>` = wajah putih samar (hantu); `kepalaDi(...)` = posisi kepala untuk close-up.
+
+## Hutan detail (`hutan.tsx`)
+`GarisHutan` (cakrawala hutan bergerigi + pohon menjulang, untuk lapisan jauh), `PohonHutan` (batang berakar papan, cabang, tajuk gumpal daun bertepi daun kecil, sulur; `polos` = batang + sulur saja untuk latar paling depan), `BarisHutan` (barisan pohon + semak), `Pakis`. Semua ikut `<Angin>`. `JalanHutan` di `truk.tsx` sudah memakainya.

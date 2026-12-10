@@ -1,6 +1,7 @@
 import React from 'react';
 import { Glow, INK, W, H } from './kit';
-import { acak, BarisPohon, Beringin, Kabut, Lapis, Tanah, warnaJarak } from './luar';
+import { acak, Beringin, Kabut, Lapis, Tanah, warnaJarak } from './luar';
+import { BarisHutan, GarisHutan, Pakis, PohonHutan } from './hutan';
 
 /**
  * Aset jalan hutan malam berhujan dan truk tua (dibuat untuk "Penumpang Hujan", bisa dipakai lagi).
@@ -259,11 +260,8 @@ export const KacaDepan: React.FC<{ id: string; t: number; maju?: number; lampu?:
     const k = 0.08 + z * z * 3.2;
     const px = vx + side * (110 + 380 * k), base = vy + 210 * k;
     return { z, el: <g key={`${side}${i}`} transform={`translate(${px} ${base}) scale(${k})`} opacity={Math.min(1, z * 3)}>
-      <path d={`M -14 0 L -8 -440 L 8 -440 L 14 0 Z`} fill={INK} />
-      <path d={`M 0 -200 L ${side * 70} -300 M 0 -300 L ${-side * 60} -380`} stroke={INK} strokeWidth={8} />
-      <ellipse cx={0} cy={-520} rx={110} ry={130} fill={INK} />
-      <ellipse cx={side * 70} cy={-420} rx={80} ry={70} fill={INK} />
-      <ellipse cx={-side * 60} cy={-450} rx={70} ry={60} fill={INK} />
+      <PohonHutan x={0} y={0} t={t} seed={i * 7 + (side > 0 ? 3 : 0)} tinggi={560} />
+      <Pakis x={-side * 60} y={0} s={0.9} t={t} seed={i} />
     </g> };
   }).sort((a, b) => a.z - b.z).map((p) => p.el);
   return (
@@ -428,10 +426,13 @@ export const JalanHutan: React.FC<{
       </defs>
       <rect x={-500} y={-500} width={W + 1000} height={H + 1000} fill={`url(#${id}-sky)`} />
       {kilatV > 0 && <rect x={-500} y={-500} width={W + 1000} height={tanah + 500} fill="#c8d2e0" opacity={kilatV * 0.5} />}
-      <Lapis k={0.12} pan={pan}><BarisPohon y={tanah - 160} tinggi={300} col={warnaJarak('malam', 0.75)} seed={4} rapat={55} t={t} /></Lapis>
-      <Kabut id={`${id}-k1`} y={tanah - 170} t={t} o={0.18} tebal={170} col="#a07448" />
-      {beringin && <Lapis k={0.4} pan={pan}><Beringin x={beringin.x} y={tanah - 40} s={beringin.s ?? 1.4} t={t} col={warnaJarak('malam', 0.35)} /></Lapis>}
-      <Lapis k={0.45} pan={pan}><BarisPohon y={tanah - 40} tinggi={560} col={warnaJarak('malam', 0.45)} seed={17} rapat={150} t={t} /></Lapis>
+      <Lapis k={0.08} pan={pan}><GarisHutan y={tanah - 230} tinggi={260} col={warnaJarak('malam', 0.82)} seed={4} t={t} /></Lapis>
+      <Kabut id={`${id}-k1`} y={tanah - 230} t={t} o={0.2} tebal={170} col="#a07448" />
+      <Lapis k={0.2} pan={pan}><GarisHutan y={tanah - 120} tinggi={330} col={warnaJarak('malam', 0.66)} seed={9} t={t} /></Lapis>
+      <Kabut id={`${id}-k2`} y={tanah - 60} t={t + 20} o={0.14} tebal={140} col="#a07448" />
+      <Lapis k={0.45} pan={pan}><BarisHutan y={tanah - 30} tinggi={640} col={warnaJarak('malam', 0.46)} seed={17} rapat={200} t={t} /></Lapis>
+      {beringin && <Lapis k={0.5} pan={pan}><Beringin x={beringin.x} y={tanah - 20} s={beringin.s ?? 1.4} t={t} col={warnaJarak('malam', 0.33)} /></Lapis>}
+      <Lapis k={0.7} pan={pan}><BarisHutan y={tanah - 4} tinggi={900} col={warnaJarak('malam', 0.2)} seed={23} rapat={560} t={t} sulur={4} x0={-700} x1={1800} /></Lapis>
       <Lapis k={1} pan={pan}>
         <Tanah y={tanah} col="#1a0d07" />
         {Array.from({ length: 6 }, (_, i) => <Genangan key={i} x={-200 + i * 420 + r() * 120} y={tanah + 40 + r() * 120} w={160 + r() * 160} t={t + i} terang={0.35 * terang} />)}
@@ -439,12 +440,10 @@ export const JalanHutan: React.FC<{
       {children}
       {depan && (
         <Lapis k={1.6} pan={pan}>
-          <g fill={INK}>
-            <path d="M -60 1920 L -20 200 L 60 200 L 110 1920 Z" />
-            <ellipse cx={20} cy={160} rx={230} ry={200} />
-            <path d="M 1000 1920 L 1040 300 L 1100 300 L 1140 1920 Z" />
-            <ellipse cx={1090} cy={260} rx={200} ry={180} />
-          </g>
+          <PohonHutan x={-10} y={tanah + 420} s={2.4} t={t} seed={41} tinggi={1000} tebal={1.6} sulur={5} polos />
+          <PohonHutan x={1110} y={tanah + 420} s={2.2} t={t} seed={43} tinggi={1000} tebal={1.5} sulur={5} polos />
+          <Pakis x={60} y={tanah + 140} s={2.2} t={t} seed={3} />
+          <Pakis x={1020} y={tanah + 150} s={2} t={t} seed={5} />
         </Lapis>
       )}
       <Hujan t={t} lebat={200} o={0.35} />

@@ -2,7 +2,7 @@ import React from 'react';
 import { Backdrop, Cam, Figure, Glow, INK, POSE, Pose, gait, kepalaDi, key, lin, mixPose, poseAt } from '../../engine/kit';
 import { Angin } from '../../engine/angin';
 import { LabelWaktu } from '../../engine/rumah';
-import { BarisPohon } from '../../engine/luar';
+import { BarisHutan, GarisHutan } from '../../engine/hutan';
 import { Hujan, JalanHutan, KabinPotong, KacaDepan, KilasBalik, PedalRem, SetirDekat, Spion, TeksKetuk, Truk, TrukBelakang, kilat, Kilat, Percikan } from '../../engine/truk';
 import type { Shot, ShotFn } from '../../engine/Cerita';
 import subs from './subs.json';
@@ -380,8 +380,8 @@ const Pagi: React.FC<{ t: number; id: string; children: React.ReactNode }> = ({ 
 );
 const JalanHutanSiluet: React.FC = () => (
   <g>
-    <BarisPohon y={1150} tinggi={420} col="#6a655c" seed={4} rapat={70} t={0} />
-    <BarisPohon y={1300} tinggi={760} col="#3a3630" seed={17} rapat={170} t={0} />
+    <GarisHutan y={1120} tinggi={300} col="#7a746a" seed={4} />
+    <BarisHutan y={1290} tinggi={720} col="#45413a" seed={17} rapat={210} t={0} />
     <rect x={0} y={1300} width={1080} height={620} fill="#1a1612" />
   </g>
 );

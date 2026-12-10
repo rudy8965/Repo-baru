@@ -1,6 +1,6 @@
 import React from 'react';
 import { Figure, Glow, INK, POSE } from '../../engine/kit';
-import { BarisPohon } from '../../engine/luar';
+import { BarisHutan, GarisHutan } from '../../engine/hutan';
 import { Hujan, Truk } from '../../engine/truk';
 import { Rim, ThumbKelir, TW, TH } from '../../engine/thumb';
 
@@ -15,8 +15,8 @@ export const ThumbPenumpangHujan: React.FC = () => (
       </radialGradient>
     </defs>
     <rect width={TW} height={TH} fill="url(#tw)" />
-    <BarisPohon y={560} tinggi={260} col="#5a3418" seed={4} rapat={50} t={0} />
-    <BarisPohon y={600} tinggi={460} col="#2a1609" seed={17} rapat={120} t={0} />
+    <GarisHutan y={540} tinggi={200} col="#5a3418" seed={4} x0={-200} x1={1500} />
+    <g transform="translate(0 600) scale(0.62) translate(0 -600)"><BarisHutan y={600} tinggi={720} col="#2a1609" seed={17} rapat={230} t={0} x0={-300} x1={2300} /></g>
     <rect x={0} y={600} width={TW} height={120} fill="#140a05" />
     {/* barisan anak samar di belakang */}
     <g opacity={0.45}>{Array.from({ length: 8 }, (_, i) => <Figure key={i} kind={i % 3 === 1 ? 'anakPerempuan' : 'anakLaki'} x={520 + i * 42} y={604} s={2.2} dir={1} pose={POSE.berdiri} wajah={PUCAT} senyum={0.6} />)}</g>
