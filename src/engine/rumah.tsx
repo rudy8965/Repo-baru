@@ -430,18 +430,22 @@ export const Permen: React.FC<{ x: number; y: number; s?: number; col?: string }
   </g>
 );
 
-/** Rumah tampak potong (Kurang Selembar): rangka atap kuda-kuda, tiang tengah, lantai, isi rumah di dalam (children). */
-export const RumahPotong: React.FC<{ x: number; y: number; w?: number; s?: number; children?: React.ReactNode }> = ({ x, y, w = 1080, s = 1, children }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`} fill={INK} stroke={INK}>
-    {children}
-    <path d={`M -40 -640 L ${w * 0.5} -960 L ${w + 40} -640`} strokeWidth={14} fill="none" />
-    <line x1={-20} y1={-640} x2={w + 20} y2={-640} strokeWidth={12} />
-    <line x1={w * 0.5} y1={-960} x2={w * 0.5} y2={0} strokeWidth={16} />
-    {[0.25, 0.4, 0.55, 0.7].map((f, i) => <line key={i} x1={w * 0.5 - (w * 0.5) * f} y1={-640 - 320 * (1 - f) + 6} x2={w * 0.5 + (w * 0.5) * f} y2={-640 - 320 * (1 - f) + 6} strokeWidth={3} />)}
-    <line x1={w * 0.17} y1={-760} x2={w * 0.5} y2={-640} strokeWidth={6} /><line x1={w * 0.83} y1={-760} x2={w * 0.5} y2={-640} strokeWidth={6} />
-    <rect x={-20} y={-12} width={w + 40} height={30} stroke="none" />
-  </g>
-);
+/** Rumah tampak potong (Kurang Selembar): atap pelana lebar dengan reng, balok, tiang tengah; isi rumah lewat children. puncak = x puncak atap. */
+export const RumahPotong: React.FC<{ x: number; y: number; w?: number; s?: number; puncak?: number; tinggi?: number; atap?: number; children?: React.ReactNode }> = ({ x, y, w = 1080, s = 1, puncak, tinggi = 700, atap = 360, children }) => {
+  const px = puncak ?? w * 0.5;
+  const eave = -tinggi;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} fill={INK} stroke={INK}>
+      {children}
+      <path d={`M -10 ${eave} L ${px} ${eave - atap} L ${w + 10} ${eave}`} strokeWidth={14} fill="none" />
+      <line x1={-20} y1={eave} x2={w + 20} y2={eave} strokeWidth={14} />
+      {[0.22, 0.4, 0.58, 0.76].map((f, i) => <line key={i} x1={px - px * (1 - f) + (i % 2) * 40} y1={eave - atap * f} x2={px + (w - px) * (1 - f) * 0.55} y2={eave - atap * f} strokeWidth={5} />)}
+      <line x1={px} y1={eave - atap} x2={px} y2={0} strokeWidth={18} />
+      <line x1={w - 12} y1={eave} x2={w - 12} y2={0} strokeWidth={14} />
+      <rect x={-20} y={-12} width={w + 40} height={30} stroke="none" />
+    </g>
+  );
+};
 
 /** Cermin di pintu/dinding, memantulkan titik cahaya (lampu) yang samar. */
 export const Cermin: React.FC<{ id: string; x: number; y: number; w?: number; h?: number; t: number; pantul?: number }> = ({ id, x, y, w = 220, h = 520, t, pantul = 1 }) => (
@@ -612,5 +616,101 @@ export const MejaLaci: React.FC<{ x: number; y: number; w: number; h: number; bu
     <rect x={10} y={-18} width={20} height={18} fill={col} /><rect x={w - 30} y={-18} width={20} height={18} fill={col} />
     <g transform={`translate(0 ${buka * 0.2})`}><rect x={30} y={-h + 50} width={w - 60} height={h * 0.42} fill="none" stroke={garis} strokeWidth={3} /></g>
     <rect x={30} y={-h + 60 + h * 0.42} width={w - 60} height={h * 0.3} fill="none" stroke={garis} strokeWidth={3} />
+  </g>
+);
+
+// ----------------------------------------------------------------- kelompok 4: Kurang Selembar
+/** Lemari rak (lemari kaca/etalase) dengan mahkota lengkung, rak bersekat, isi opsional lewat children. */
+export const LemariRak: React.FC<{ x: number; y: number; w: number; h: number; rak?: number[]; col?: string; children?: React.ReactNode }> = ({ x, y, w, h, rak = [0.4, 0.68], col = INK, children }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <path d={`M ${w * 0.25} ${-h} Q ${w * 0.5} ${-h - 46} ${w * 0.75} ${-h} Z`} fill={col} />
+    <rect x={-8} y={-h} width={w + 16} height={26} fill={col} />
+    <rect x={0} y={-h + 26} width={18} height={h - 26} fill={col} /><rect x={w - 18} y={-h + 26} width={18} height={h - 26} fill={col} />
+    {rak.map((f) => <rect key={f} x={0} y={-h + h * f} width={w} height={14} fill={col} />)}
+    <rect x={0} y={-h * 0.18} width={w} height={h * 0.18} fill={col} />
+    {children}
+  </g>
+);
+
+/** Barisan toples di rak warung (dua baris atau lebih). */
+export const RakToples: React.FC<{ y: number; baris?: number; jarak?: number; col?: string; x0?: number; x1?: number }> = ({ y, baris = 2, jarak = 260, col = INK, x0 = 0, x1 = 1080 }) => (
+  <g fill={col}>
+    {Array.from({ length: baris }, (_, b) => (
+      <g key={b} transform={`translate(0 ${y + b * jarak})`}>
+        {Array.from({ length: Math.floor((x1 - x0) / 120) + 1 }, (_, i) => (
+          <g key={i} transform={`translate(${x0 + 30 + i * 120} 0)`}>
+            <rect x={0} y={-18} width={64} height={14} rx={3} />
+            <rect x={4} y={-6} width={56} height={84} rx={6} />
+          </g>
+        ))}
+        <rect x={x0} y={82} width={x1 - x0} height={12} />
+      </g>
+    ))}
+  </g>
+);
+
+/** Meja warung/konter dengan laci yang bisa ditarik. */
+export const MejaWarung: React.FC<{ x: number; y: number; w: number; h: number; buka?: number; col?: string }> = ({ x, y, w, h, buka = 0, col = INK }) => (
+  <g transform={`translate(${x} ${y})`} fill={col}>
+    <rect x={-10} y={-h} width={w + 20} height={24} />
+    <rect x={0} y={-h + 24} width={w} height={h - 24} />
+    {buka > 0 && <g><rect x={w} y={-h + 60} width={buka} height={70} /><rect x={w + buka - 10} y={-h + 60} width={10} height={70} /></g>}
+  </g>
+);
+
+/** Ember kaleng dengan pegangan. */
+export const Ember: React.FC<{ x: number; y: number; s?: number; col?: string }> = ({ x, y, s = 1, col = INK }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M -28 -54 L 28 -54 L 22 0 L -22 0 Z" fill={col} />
+    <path d="M -26 -54 Q 0 -96 26 -54" stroke={col} strokeWidth={4} fill="none" />
+  </g>
+);
+
+/** Bangunan setengah jadi: tiang beton dengan besi menjulur, perancah bambu, papan, puing di tanah. */
+export const BangunanSetengahJadi: React.FC<{ y: number; col?: string; ember?: boolean }> = ({ y, col = INK, ember = true }) => (
+  <g fill={col} stroke={col}>
+    <line x1={60} y1={y - 740} x2={1080} y2={y - 740} strokeWidth={8} />
+    <line x1={60} y1={y - 80} x2={1080} y2={y - 80} strokeWidth={8} />
+    {[80, 460, 920, 990].map((px) => <line key={px} x1={px} y1={y - 760} x2={px} y2={y} strokeWidth={8} />)}
+    {[[440, 520], [920, 1000]].map(([a, b], i) => (
+      <g key={i}>
+        <rect x={a} y={y - 560 + i * 20} width={b - a} height={560 - i * 20} stroke="none" />
+        {[0.25, 0.5, 0.75].map((f) => <line key={f} x1={a + (b - a) * f} y1={y - 560 + i * 20} x2={a + (b - a) * f + (f - 0.5) * 20} y2={y - 640 + i * 20} strokeWidth={4} />)}
+      </g>
+    ))}
+    <rect x={600} y={y - 90} width={300} height={10} stroke="none" />
+    {ember && <Ember x={780} y={y - 90} s={1.2} col={col} />}
+    <path d={`M 0 ${y} ${Array.from({ length: 23 }, (_, i) => `L ${i * 50} ${y - 20 - (i % 3) * 12}`).join(' ')} L 1100 ${y} L 1100 ${y + 600} L 0 ${y + 600} Z`} stroke="none" />
+  </g>
+);
+
+/** Rumah dua lantai yang sedang dibangun: dinding papan, jendela atas menyala, perancah bambu tipis. */
+export const RumahBertingkat: React.FC<{ y: number; col?: string; nyala?: number }> = ({ y, col = INK, nyala = 1 }) => (
+  <g>
+    <g stroke="#3a2818" strokeWidth={4} opacity={0.6}>
+      {[30, 170, 330, 520, 700, 860, 1040].map((px) => <line key={px} x1={px} y1={y - 1560} x2={px} y2={y} />)}
+      {[y - 1280, y - 900, y - 520].map((py) => <line key={py} x1={0} y1={py} x2={1080} y2={py} />)}
+    </g>
+    <g fill={col}>
+      {[228, 388, 688, 948].map((px) => <rect key={px} x={px - 18} y={y - 1380} width={36} height={340} />)}
+      <path d={`M 0 ${y - 1040} ${Array.from({ length: 22 }, (_, i) => `Q ${i * 50 + 25} ${y - 1060} ${(i + 1) * 50} ${y - 1040}`).join(' ')} L 1080 ${y} L 0 ${y} Z`} />
+    </g>
+    <rect x={568} y={y - 1000} width={128} height={140} fill="#ffcf80" opacity={0.85 * nyala} />
+    <g stroke={col} strokeWidth={8}><line x1={632} y1={y - 1000} x2={632} y2={y - 860} /><line x1={568} y1={y - 930} x2={696} y2={y - 930} /></g>
+    <g stroke="#3a2818" strokeWidth={3} opacity={0.7}>
+      {Array.from({ length: 16 }, (_, i) => <line key={i} x1={i * 70} y1={y - 840} x2={i * 70} y2={y} />)}
+      <rect x={250} y={y - 330} width={180} height={200} fill="none" /><rect x={600} y={y - 330} width={180} height={200} fill="none" />
+    </g>
+  </g>
+);
+
+/** Lemari kaca dua pintu (bingkai kayu, kaca agak terang), mahkota melengkung. */
+export const LemariKaca: React.FC<{ x: number; y: number; w: number; h: number; col?: string }> = ({ x, y, w, h, col = INK }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <path d={`M ${w * 0.2} ${-h} Q ${w * 0.5} ${-h - 40} ${w * 0.8} ${-h} Z`} fill={col} />
+    <rect x={-6} y={-h} width={w + 12} height={22} fill={col} />
+    <rect x={0} y={-h + 22} width={w} height={h - 22} fill={col} />
+    {[0, 1].map((i) => <rect key={i} x={16 + i * (w / 2 - 8)} y={-h + 50} width={w / 2 - 24} height={h * 0.52} fill="#b98a4a" opacity={0.28} stroke="#4a3020" strokeWidth={4} />)}
+    <rect x={16} y={-h * 0.36} width={w - 32} height={h * 0.2} fill="none" stroke="#4a3020" strokeWidth={4} />
   </g>
 );

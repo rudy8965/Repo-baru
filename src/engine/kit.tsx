@@ -251,6 +251,9 @@ export const PRESET = {
   kuntilanak: { badan: 'perempuan', rambut: 'terurai', bawah: 'daster', atasan: 'kebaya', tinggi: 1.04, gemuk: 0.9 },
   lastri: { badan: 'perempuan', rambut: 'sanggul', bawah: 'kain', atasan: 'kebaya', selendang: true, konde: 'belakang', gemuk: 1.15, leher: 3 },
   berselubung: { badan: 'laki', rambut: 'pendek', bawah: 'celana', atasan: 'kemeja', selubung: true, gemuk: 1.05 },
+  tukang: { badan: 'laki', rambut: 'pendek', bawah: 'celana', atasan: 'kaos', gemuk: 0.95 },
+  ningsih: { badan: 'perempuan', rambut: 'sanggul', bawah: 'kain', atasan: 'kebaya', gemuk: 0.95 },
+  wiryo: { badan: 'laki', rambut: 'peci', bawah: 'sarung', atasan: 'kemeja', gemuk: 0.8, tinggi: 1.05, leher: 1.5 },
   tuyul: { badan: 'laki', rambut: 'botak', bawah: 'celana', atasan: 'kaos', tinggi: 0.52, gemuk: 0.85, kepalaBesar: 1.6, telinga: true },
 } satisfies Record<string, Rupa>;
 export type NamaPreset = keyof typeof PRESET;

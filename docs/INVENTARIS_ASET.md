@@ -10,10 +10,10 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 | Dinding gedek kecil kelabu/biru | PL10, PL22, PL32–33, PL38, PL47 | 🟡 |
 | Anyaman kotak serong | KS46–47 | 🟡 |
 | Dinding polos amber | KS, TDJ | ✅ |
-| Rumah tampak potong (rangka atap) | KS01, KS14, KS34 | 🟡 |
-| Bangunan setengah jadi (tiang bambu, perancah) | KS23 | ❌ |
-| Rumah dua lantai Pak Wiryo + pagar | KS18 | ❌ |
-| Kampung senja: deretan rumah, kelapa, tukang pulang | KS07, KS24 | ❌ |
+| Rumah tampak potong (rangka atap) | KS01, KS14, KS34 | 🟡 dibandingkan: KS01 |
+| Bangunan setengah jadi (tiang bambu, perancah) | KS23 | 🟡 dibandingkan: KS23 |
+| Rumah dua lantai Pak Wiryo + pagar | KS18 | 🟡 dibandingkan: KS18 |
+| Kampung senja: deretan rumah, kelapa, tukang pulang | KS07, KS24 | 🟡 dibandingkan: KS07, KS24 |
 | Jalan desa di antara dua rumah, pagar, cahaya di ujung | PL44 | 🟡 dibandingkan: PL44 (RumahKampung) |
 | Rumah depan berventilasi + pintu | TDJ03, TDJ22 | ✅ |
 | Sumur beratap dengan kerekan | TDJ01 | 🟡 |
@@ -31,15 +31,15 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 | Pintu kamar berteralis/bilah | PL08, PL14, PL16, PL19, PL29–30, PL42 | 🟡 dibandingkan: ReplikaPL08, PL14 |
 | Bale/dipan bambu | PL11, PL30–31, PL45 | 🟡 Bangku (PL11, PL14) |
 | Lemari pakaian | PL36, KS01–02 | 🟡 dibandingkan: PL36 |
-| Lemari kaca/rak berlaci | KS03, KS21, KS44 | ❌ |
-| Rak barang warung (toples) | KS09 | ❌ |
+| Lemari kaca/rak berlaci | KS01, KS03, KS21, KS44 | 🟡 dibandingkan: KS01 (LemariKaca), KS03 (LemariRak) |
+| Rak barang warung (toples) | KS09 | 🟡 dibandingkan: KS09 (RakToples, MejaWarung) |
 | Jam dinding | PL08, PL16, PL35, PL39 | 🟡 dibandingkan: PL08, PL39 |
 | Rak + radio, lampu gantung | PL09, PL36 | 🟡 dibandingkan: PL36 |
 | Mesin jahit | KS01, KS14, KS28 | 🟡 |
 | Gulungan kain di meja | KS28 | ❌ |
 | Kaleng uang | KS04, KS22, KS29, KS41 | 🟡 |
 | Dompet | KS08 | ❌ |
-| Baskom + yuyu | KS12–16 | 🟡 |
+| Baskom + yuyu | KS12–16 | 🟡 dibandingkan: KS12 |
 | Gelas susu, permen, kelereng | KS19–20, KS32 | 🟡 |
 | Cermin pintu lemari | KS39–41 | 🟡 |
 | Lampu dinding semprong | KS30 | 🟡 |
@@ -55,7 +55,7 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 | Ningsih, Sugeng (berbaring sakit) | KS | 🟡 |
 | Pak Wiryo (peci tinggi, kurus) | KS10, KS25–26, KS35–37 | ❌ |
 | Hantu biru tembus pandang + kabut | KS35–37 | ❌ |
-| Tukang membawa cangkul/ember | KS24 | 🟡 |
+| Tukang membawa cangkul/ember | KS24 | 🟡 dibandingkan: KS24 |
 | Mbah (perempuan tua) | TDJ02, TDJ10 | ✅ |
 | Sari, Bayu, Laras | TDJ | ✅ |
 | Bayangan raksasa di dinding | PL01–03, PL06–07, PL15–16, PL40 | 🟡 |
@@ -75,3 +75,4 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 - Kelompok 1 (adegan lilin Penjaga Lilin: PL00, PL13, PL15, PL08, PL14) — dibandingkan, lihat komposisi `ReplikaLilin`, `ReplikaPL13/15/08/14`.
 - Kelompok 2 (malam biru Penjaga Lilin: PL10, PL11, PL22, PL24, PL26, PL32) — dibandingkan; tambah warna kelabu & biru, kain selimut, tumpukan kain, bintik lumpur, tudung kain hitam baru.
 - Kelompok 3 (siang & luar Penjaga Lilin: PL04, PL05, PL12, PL30, PL36, PL39, PL44, PL46) — dibandingkan; tambah batang lilin, koin, rumah kampung, meja berlaci.
+- Kelompok 4 (Kurang Selembar: KS01, KS03, KS07, KS09, KS12, KS18, KS23, KS24) — dibandingkan; tambah lemari kaca, lemari rak, rak toples, meja warung, ember, bangunan setengah jadi, rumah bertingkat, preset tukang/ningsih/wiryo.
