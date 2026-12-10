@@ -35,14 +35,14 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 | Rak barang warung (toples) | KS09 | 🟡 dibandingkan: KS09 (RakToples, MejaWarung) |
 | Jam dinding | PL08, PL16, PL35, PL39 | 🟡 dibandingkan: PL08, PL39 |
 | Rak + radio, lampu gantung | PL09, PL36 | 🟡 dibandingkan: PL36 |
-| Mesin jahit | KS01, KS14, KS28 | 🟡 |
-| Gulungan kain di meja | KS28 | ❌ |
+| Mesin jahit | KS01, KS14, KS28 | 🟡 dibandingkan: KS01, KS14, KS28 |
+| Gulungan kain di meja | KS28 | 🟡 dibandingkan: KS28 |
 | Kaleng uang | KS04, KS22, KS29, KS41 | 🟡 |
 | Dompet | KS08 | ❌ |
-| Baskom + yuyu | KS12–16 | 🟡 dibandingkan: KS12 |
+| Baskom + yuyu | KS12–16 | 🟡 dibandingkan: KS12, KS13, KS16 |
 | Gelas susu, permen, kelereng | KS19–20, KS32 | 🟡 dibandingkan: KS20 |
-| Cermin pintu lemari | KS39–41 | 🟡 dibandingkan: KS40 |
-| Lampu dinding semprong | KS30 | 🟡 |
+| Cermin pintu lemari | KS39–41 | 🟡 dibandingkan: KS39, KS40 |
+| Lampu dinding semprong | KS14, KS28, KS30 | 🟡 LampuTiang (KS14, KS28) |
 | Kain hitam terlipat / uang di laci | PL11, PL12, PL46 | 🟡 dibandingkan: PL11, PL12, PL46 (TumpukanKain, Koin, MejaLaci, BatangLilin) |
 | Ranjang bayi, bedong, dipan, lampu rak, jendela bertirai | TDJ04–21 | ✅ |
 | Bunga kamboja | TDJ09 | 🟡 |
@@ -68,7 +68,7 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 |---|---|---|
 | Sinar dari jendela + debu | PL45, KS21, KS47 | 🟡 |
 | Kabut lantai | PL22, KS35–37, KS42 | 🟡 |
-| Label waktu "JAM 02.00", "SORE TADI" | KS14, KS32, KS44, TDJ17 | ✅ |
+| Label waktu "JAM 02.00", "SORE TADI" | KS14, KS32, KS44, TDJ17 | ✅ dibandingkan: KS14, KS32 |
 | Benda depan kabur | KS05, KS42 | 🟡 |
 
 ## Kemajuan
@@ -77,3 +77,4 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 - Kelompok 3 (siang & luar Penjaga Lilin: PL04, PL05, PL12, PL30, PL36, PL39, PL44, PL46) — dibandingkan; tambah batang lilin, koin, rumah kampung, meja berlaci.
 - Kelompok 4 (Kurang Selembar: KS01, KS03, KS07, KS09, KS12, KS18, KS23, KS24) — dibandingkan; tambah lemari kaca, lemari rak, rak toples, meja warung, ember, bangunan setengah jadi, rumah bertingkat, preset tukang/ningsih/wiryo.
 - Kelompok 5 (Kurang Selembar: KS00, KS20, KS21, KS31, KS35, KS36, KS40) — dibandingkan; tambah tumpukan uang, uang terbang, hantu tembus pandang, peci tinggi, tangan berarah & tebal.
+- Kelompok 6 (Kurang Selembar: KS13, KS14, KS16, KS28, KS32, KS39, KS42, KS48) — dibandingkan; tambah rumah papan malam, gulungan kain, lampu tiang.

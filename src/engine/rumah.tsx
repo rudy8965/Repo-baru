@@ -744,3 +744,40 @@ export const HantuTembus: React.FC<{ id: string; y0: number; y1: number; o?: num
     <g mask={`url(#${id}-mk)`} filter={`url(#${id}-f)`}>{children}</g>
   </g>
 );
+
+// ----------------------------------------------------------------- kelompok 6
+/** Rumah papan malam (Kurang Selembar): atap pelana menjorok, dinding papan tegak, jendela berjeruji menyala. */
+export const RumahPapan: React.FC<{ id: string; x: number; y: number; w: number; h: number; atap?: number; nyala?: number; jendela?: [number, number, number, number]; col?: string; garis?: string }> = ({ id, x, y, w, h, atap = 380, nyala = 1, jendela = [0.5, 0.42, 0.24, 0.2], col = '#1a0e08', garis = '#3a2616' }) => {
+  const [jx, jy, jw, jh] = jendela;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {nyala > 0 && <Glow id={id} x={w * (jx + jw / 2)} y={-h * (1 - jy) + h * jh / 2} r={w * 0.5} o={0.25 * nyala} />}
+      <path d={`M ${-w * 0.06} ${-h} L ${w * 0.2} ${-h - atap} L ${w * 0.8} ${-h - atap} L ${w * 1.06} ${-h} Z`} fill={col} />
+      {Array.from({ length: 7 }, (_, i) => <line key={`a${i}`} x1={w * 0.2 + i * w * 0.1} y1={-h - atap} x2={w * 0.06 + i * w * 0.15 - w * 0.06} y2={-h} stroke={garis} strokeWidth={2} opacity={0.5} />)}
+      <rect x={0} y={-h} width={w} height={h} fill={col} />
+      {Array.from({ length: Math.floor(w / 46) }, (_, i) => <line key={i} x1={i * 46 + 23} y1={-h} x2={i * 46 + 23} y2={0} stroke={garis} strokeWidth={2.4} opacity={0.6} />)}
+      <rect x={w * jx} y={-h * (1 - jy)} width={w * jw} height={h * jh} fill="#ffcf85" opacity={0.85 * nyala} />
+      {[1, 2, 3].map((i) => <rect key={i} x={w * jx + (w * jw / 4) * i - 5} y={-h * (1 - jy)} width={10} height={h * jh} fill={col} />)}
+      <rect x={w * jx - 10} y={-h * (1 - jy) - 10} width={w * jw + 20} height={h * jh + 20} fill="none" stroke={col} strokeWidth={10} />
+    </g>
+  );
+};
+
+/** Gulungan kain bertumpuk. */
+export const GulunganKain: React.FC<{ x: number; y: number; s?: number; n?: number; col?: string }> = ({ x, y, s = 1, n = 3, col = INK }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`} fill={col}>
+    {Array.from({ length: n }, (_, i) => {
+      const yy = -40 - i * 70 + (i === n - 1 ? 0 : 0), ww = 340 - i * 20;
+      return <g key={i}><rect x={0} y={yy - 32} width={ww} height={64} rx={32} /><ellipse cx={ww - 32} cy={yy} rx={20} ry={30} fill="#3a2414" /></g>;
+    })}
+  </g>
+);
+
+/** Lampu tempel kecil pada tiang (lampu tembok sederhana). */
+export const LampuTiang: React.FC<{ id: string; x: number; y: number; s?: number; t: number }> = ({ id, x, y, s = 1, t }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <Glow id={id} x={0} y={0} r={180} o={0.35 * (1 + Math.sin(t * 19) * 0.04)} />
+    <rect x={-10} y={-22} width={20} height={34} rx={6} fill="#ffd690" opacity={0.85} />
+    <rect x={-14} y={12} width={28} height={8} fill={INK} /><rect x={-12} y={-30} width={24} height={8} fill={INK} />
+  </g>
+);
