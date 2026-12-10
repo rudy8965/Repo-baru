@@ -1,11 +1,12 @@
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
-import { Backdrop, Bayangan, FPS, Figure, Glow, Grain, INK, POSE, PRESET, gait } from './kit';
+import { Backdrop, Bayangan, Bedong, FPS, Figure, Glow, Grain, INK, POSE, PRESET, gait } from './kit';
 import { Fonts } from './Cerita';
 import { Angin } from './angin';
 import { GulunganKain, Kelereng, LabelWaktu, LampuTiang, RumahPapan, Cermin, GelasSusu, HantuTembus, Permen, SinarCahaya, TumpukanUang, UangTerbang, LemariKaca, BangunanSetengahJadi, Baskom, Ember, LemariRak, MejaWarung, MesinJahit, RakToples, RumahBertingkat, RumahPotong, Yuyu, BatangLilin, Koin, MejaLaci, RumahKampung, LemariPakaian, Bintik, JendelaMalam, KabutLantai, KainSelimut, TumpukanKain, Kabur, Bangku, JamDinding, JendelaPapan, MejaPendek, PintuKamar, Dinding, KalengBiskuit, KalengBulat, LampuGantung, Lilin, PintuMalam, RakRadio, TanganHantu, Celeng } from './rumah';
-import { Kelapa, PagarBambu, Semak } from './luar';
-import { Pisang } from './props';
+import { Kelapa, PagarBambu, Semak, PohonPisang } from './luar';
+import { Jemuran, BungaKamboja, JejakBau } from './rumah';
+import { Pisang, Crib, LampShelf } from './props';
 
 /** Adegan pembanding: dibuat ulang dari frame video referensi untuk memastikan aset sama. */
 const Bingkai: React.FC<{ judul: string; children: React.ReactNode }> = ({ judul, children }) => (
@@ -718,6 +719,216 @@ export const ReplikaKS16: React.FC = () => {
       <rect x={0} y={960} width={1080} height={960} fill="#1e1008" />
       {[0, 150, 300, 450, 600, 750, 900, 1050].map((x, i) => <Yuyu key={x} x={x} y={950} s={1.7} t={t + i} jalan={0.25} />)}
       {[160, 400, 640, 880].map((x) => <ellipse key={x} cx={x} cy={1060} rx={60} ry={10} fill="#5a3a20" opacity={0.6} />)}
+    </Bingkai>
+  );
+};
+
+// ================================================================ Tawa Dari Jauh (video lengkap)
+const MBAH = { ...PRESET.nenek, rambut: 'terurai' as const, bungkuk: 8 };
+const PisangKabur: React.FC<{ id: string; t: number; o?: number; col?: string; pohon: { x: number; y: number; s: number; tinggi?: number; seed?: number }[] }> = ({ id, t, o = 0.95, col = '#26130a', pohon }) => (
+  <g opacity={o}><Kabur id={id} kuat={2}>{pohon.map((p, i) => <PohonPisang key={i} x={p.x} y={p.y} s={p.s} t={t} col={col} seed={p.seed ?? i + 1} tinggi={p.tinggi ?? 260} kering={1} />)}</Kabur></g>
+);
+const Gendong: React.FC<{ id: string }> = ({ id }) => <Bedong id={id} x={2} y={-1} s={0.3} rot={-20} />;
+
+/** TDJ00: rumah kiri, rumpun pisang besar, jemuran baju putih. */
+export const ReplikaTDJ00: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="TAWA DARI JAUH">
+      <Backdrop id="t00" lx={540} ly={460} r={1050} floor={1300} tone="dusk" />
+      <PisangKabur id="t00p" t={t} pohon={[{ x: 560, y: 1300, s: 1.9, tinggi: 200, seed: 3 }, { x: 1020, y: 1300, s: 2.5, tinggi: 330, seed: 5 }, { x: 330, y: 1300, s: 1.2, tinggi: 260, seed: 7 }, { x: 830, y: 1330, s: 1.1, tinggi: 120, seed: 2 }]} />
+      <path d="M 0 312 L 295 620 L 125 620 L 125 1320 L 0 1320 Z" fill={INK} />
+      <Jemuran x1={200} x2={725} y={1320} atas={845} kendur={6} s={1.6} t={t} isi={[{ x: 262, jenis: 'kaos' }, { x: 372, jenis: 'popok' }, { x: 470, jenis: 'celana' }, { x: 585, jenis: 'kain', s: 1.1 }, { x: 660, jenis: 'kaos' }]} />
+      <rect x={0} y={1320} width={1080} height={600} fill={INK} />
+    </Bingkai>
+  );
+};
+
+/** TDJ01: rumah beratap dengan ambang menyala; Sari menggendong Laras, Bayu membawa kotak. */
+export const ReplikaTDJ01: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="TAWA DARI JAUH">
+      <Backdrop id="t01" lx={800} ly={560} r={950} floor={1237} tone="dusk" />
+      <PisangKabur id="t01p" t={t} o={0.7} pohon={[{ x: 60, y: 1240, s: 1.6, tinggi: 220, seed: 4 }, { x: 260, y: 1240, s: 1.1, tinggi: 260, seed: 6 }]} />
+      <g fill={INK}>
+        <path d="M 150 562 L 662 562 L 805 775 L 55 775 Z" />
+        <rect x={150} y={775} width={95} height={462} />
+        <rect x={245} y={775} width={192} height={60} />
+        <rect x={245} y={1012} width={192} height={225} />
+        <rect x={662} y={775} width={50} height={462} />
+        <rect x={437} y={775} width={225} height={50} />
+        <rect x={135} y={1200} width={600} height={37} />
+      </g>
+      <g fill={INK}>{[0, 1, 2, 3, 4].map((i) => <rect key={i} x={262 + i * 30} y={835} width={10} height={177} />)}</g>
+      <g fill="#e8b46a" opacity={0.9}>{[0, 1, 2, 3, 4].map((i) => <ellipse key={i} cx={475 + i * 34} cy={800} rx={8} ry={6} />)}</g>
+      <Glow id="t01g" x={550} y={1000} r={220} o={0.35} />
+      <Figure kind="sari" x={545} y={1225} s={4.3} dir={-1} pose={{ ...POSE.membawa }} hold={<Gendong id="t01b" />} />
+      <Figure kind="bayu" x={812} y={1237} s={4.4} dir={1} pose={gait(1.2)} hold={<rect x={-26} y={-4} width={52} height={36} fill={INK} />} />
+      <rect x={0} y={1237} width={1080} height={700} fill={INK} />
+    </Bingkai>
+  );
+};
+
+/** TDJ02: Mbah di balik pagar bambu menyapa Sari yang menggendong Laras; jemuran di atas. */
+export const ReplikaTDJ02: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="TAWA DARI JAUH">
+      <Backdrop id="t02" lx={575} ly={500} r={1000} floor={1225} tone="dusk" />
+      <PisangKabur id="t02p" t={t} pohon={[{ x: 820, y: 1225, s: 1.7, tinggi: 260, seed: 5 }, { x: 1040, y: 1225, s: 1.3, tinggi: 280, seed: 8 }, { x: 620, y: 1225, s: 1.1, tinggi: 240, seed: 2 }]} />
+      <Jemuran x1={222} x2={1025} y={1225} atas={735} kendur={-6} s={1.5} t={t} isi={[{ x: 470, jenis: 'popok' }, { x: 562, jenis: 'kaos' }, { x: 712, jenis: 'kaos', s: 0.9 }, { x: 937, jenis: 'kain' }]} />
+      <PagarBambu x={0} y={1225} w={520} s={2.1} />
+      <Figure kind={MBAH} x={312} y={1225} s={5.8} dir={1} pose={{ ...POSE.berdiri, lean: 14, head: 10, aF: [60, 20], aB: [40, 30] }} />
+      <Figure kind="sari" x={725} y={1225} s={5.6} dir={-1} pose={{ ...POSE.membawa }} hold={<Gendong id="t02b" />} />
+      <rect x={0} y={1225} width={1080} height={700} fill={INK} />
+    </Bingkai>
+  );
+};
+
+/** TDJ03: rumah dengan ambang menyala; Sari di pintu, Bayu berangkat sif malam. */
+export const ReplikaTDJ03: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="TAWA DARI JAUH">
+      <Backdrop id="t03" lx={830} ly={700} r={1000} floor={1212} tone="dusk" />
+      <g fill={INK}>
+        <path d="M 0 312 L 535 312 L 712 562 L 0 562 Z" />
+        <rect x={0} y={562} width={575} height={650} />
+      </g>
+      <rect x={220} y={662} width={267} height={525} fill="#d9a560" />
+      <Glow id="t03g" x={350} y={950} r={260} o={0.35} />
+      <g fill="#e8b46a" opacity={0.9}>{[0, 1, 2, 3, 4].map((i) => <ellipse key={i} cx={262 + i * 44} cy={627} rx={9} ry={7} />)}</g>
+      <Figure kind="sari" x={362} y={1187} s={5} dir={1} pose={{ ...POSE.berdiri, aF: [70, 20] }} />
+      <Figure kind="bayu" x={775} y={1212} s={5} dir={1} pose={gait(0.6)} hold={<rect x={-12} y={0} width={24} height={34} rx={3} fill={INK} />} />
+      <rect x={0} y={1212} width={1080} height={700} fill={INK} />
+    </Bingkai>
+  );
+};
+
+/** TDJ04: kamar: ranjang bayi, dipan, Sari tertidur; jendela berdaun dan lampu rak. */
+export const ReplikaTDJ04: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="TAWA DARI JAUH">
+      <Backdrop id="t04" lx={640} ly={620} r={1000} floor={1287} />
+      <g fill={INK}><rect x={0} y={270} width={1080} height={24} /><rect x={1045} y={240} width={35} height={1050} /></g>
+      <LampShelf id="t04l" x={450} y={660} s={1.1} t={t} />
+      <g fill={INK}>
+        <rect x={562} y={430} width={60} height={370} />
+        <rect x={960} y={430} width={65} height={370} />
+        <rect x={622} y={420} width={338} height={16} /><rect x={622} y={784} width={338} height={16} />
+        <rect x={622} y={420} width={14} height={380} /><rect x={946} y={420} width={14} height={380} />
+        {[0, 1, 2, 3].map((i) => <rect key={i} x={690 + i * 70} y={436} width={12} height={348} />)}
+        <rect x={600} y={800} width={380} height={14} />
+      </g>
+      <rect x={636} y={436} width={310} height={348} fill="#120804" opacity={0.55} />
+      <Crib x={95} y={1287} w={280} h={330} bars={9}><Bedong id="t04b" x={145} y={-245} s={1.9} /></Crib>
+      <g fill={INK}><rect x={400} y={1137} width={650} height={40} /><rect x={400} y={1060} width={26} height={230} /><rect x={1015} y={1100} width={22} height={190} /></g>
+      <Figure kind="sari" x={760} y={1132} s={4} dir={1} rot={-90} pose={POSE.berdiri} />
+      <rect x={0} y={1287} width={1080} height={640} fill={INK} />
+    </Bingkai>
+  );
+};
+
+/** TDJ08: jendela berjeruji besar di atas ranjang bayi; Laras menangis. */
+export const ReplikaTDJ08: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="TAWA DARI JAUH">
+      <Backdrop id="t08" lx={200} ly={700} r={900} floor={1500} />
+      <g fill={INK}>
+        <rect x={295} y={250} width={525} height={575} />
+        <rect x={270} y={810} width={575} height={26} />
+      </g>
+      <g stroke="#2a160a" strokeWidth={4}><line x1={557} y1={262} x2={557} y2={810} /><line x1={330} y1={540} x2={530} y2={540} /><line x1={585} y1={540} x2={785} y2={540} /></g>
+      <Crib x={262} y={1500} w={485} h={600} bars={8}><Bedong id="t08b" x={245} y={-405} s={3.6} /></Crib>
+      <g fill={INK}><rect x={0} y={1172} width={190} height={34} /><rect x={160} y={1200} width={24} height={300} /></g>
+      <rect x={0} y={1500} width={1080} height={420} fill={INK} />
+    </Bingkai>
+  );
+};
+
+/** TDJ09: Sari di dipan mencium bau kamboja yang masuk dari jendela; bunga kamboja di ambang dan dipan. */
+export const ReplikaTDJ09: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="TAWA DARI JAUH">
+      <Backdrop id="t09" lx={560} ly={600} r={1000} floor={1300} />
+      <LampShelf id="t09l" x={325} y={700} s={1.1} t={t} />
+      <g fill={INK}>
+        <rect x={675} y={500} width={337} height={350} />
+        <rect x={660} y={840} width={365} height={22} />
+      </g>
+      <rect x={705} y={525} width={280} height={300} fill="#140a04" opacity={0.6} />
+      <JejakBau id="t09j" dari={[690, 800]} ke={[505, 750]} t={t} />
+      <BungaKamboja x={650} y={805} s={1.2} />
+      <g fill={INK}><rect x={32} y={1087} width={580} height={40} /><rect x={32} y={880} width={22} height={420} /><rect x={580} y={1120} width={22} height={180} /><ellipse cx={135} cy={1068} rx={70} ry={18} /></g>
+      <Figure kind="sari" x={500} y={1087} s={5.8} dir={1} pose={{ ...POSE.timpuh, lean: 0, aF: [150, 150], head: -6 }} />
+      <BungaKamboja x={575} y={1012} s={1.3} rot={20} />
+      <Crib x={655} y={1300} w={307} h={370} bars={6}><Bedong id="t09b" x={155} y={-280} s={2.1} /></Crib>
+      <rect x={0} y={1300} width={1080} height={620} fill={INK} />
+    </Bingkai>
+  );
+};
+
+/** TDJ10: Mbah di balik gerbang pagar, Sari di beranda rumah yang menyala. */
+export const ReplikaTDJ10: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="TAWA DARI JAUH">
+      <Backdrop id="t10" lx={420} ly={620} r={1000} floor={1225} tone="dusk" />
+      <rect x={645} y={387} width={435} height={838} fill="#b88a55" opacity={0.75} />
+      <rect x={695} y={570} width={37} height={255} fill="#f3c27a" />
+      <g fill={INK}>
+        <path d="M 512 287 L 1080 287 L 1080 50 L 735 50 Z" />
+        <rect x={562} y={287} width={26} height={938} />
+        <rect x={645} y={387} width={14} height={838} />
+      </g>
+      <PagarBambu x={390} y={1225} w={110} s={2.2} />
+      <Figure kind={MBAH} x={250} y={1225} s={6.6} dir={1} pose={{ ...POSE.berdiri, lean: 12, head: 14, aF: [30, 20], aB: [20, 20] }} />
+      <Figure kind="sari" x={862} y={1225} s={6.6} dir={-1} pose={{ ...POSE.berdiri, aF: [60, 30] }} />
+      <rect x={0} y={1225} width={1080} height={700} fill={INK} />
+    </Bingkai>
+  );
+};
+
+/** TDJ12: Bayu dan Sari di ambang pintu yang menyala (dekat); pagar kiri, jendela menyala kanan. */
+export const ReplikaTDJ12: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="TAWA DARI JAUH">
+      <Backdrop id="t12" lx={560} ly={800} r={800} floor={1225} bright={0.6} />
+      <rect x={0} y={0} width={1080} height={1225} fill="#0d0603" opacity={0.6} />
+      <rect x={380} y={400} width={332} height={825} fill="#d39a58" />
+      <Glow id="t12g" x={560} y={850} r={340} o={0.4} />
+      <rect x={887} y={475} width={193} height={262} fill="#e0a860" />
+      <g fill="#1a0d06">{[0, 1, 2].map((i) => <rect key={i} x={935 + i * 52} y={475} width={10} height={262} />)}</g>
+      <PagarBambu x={0} y={1225} w={130} s={2.6} />
+      <rect x={350} y={1210} width={420} height={18} fill={INK} />
+      <Figure kind="bayu" x={312} y={1225} s={8.2} dir={1} pose={{ ...POSE.berdiri, lean: 6, aF: [50, 30], aB: [10, 10] }} />
+      <Figure kind="sari" x={612} y={1225} s={8.2} dir={-1} pose={{ ...POSE.berdiri }} />
+      <rect x={0} y={1225} width={1080} height={700} fill={INK} />
+    </Bingkai>
+  );
+};
+
+/** TDJ13: Sari berlutut di dipan meraih ranjang bayi, menggigil. */
+export const ReplikaTDJ13: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="TAWA DARI JAUH">
+      <Backdrop id="t13" lx={330} ly={700} r={1000} floor={1425} />
+      <LampShelf id="t13l" x={50} y={630} s={1.2} t={t} />
+      <g fill={INK}>
+        <rect x={520} y={350} width={455} height={490} />
+        <rect x={500} y={825} width={495} height={22} />
+      </g>
+      <g stroke="#2a160a" strokeWidth={4}><line x1={747} y1={362} x2={747} y2={825} /><line x1={545} y1={600} x2={720} y2={600} /><line x1={775} y1={600} x2={950} y2={600} /></g>
+      <g fill={INK}><rect x={0} y={1137} width={450} height={50} /><rect x={420} y={1180} width={24} height={250} /></g>
+      <Figure kind="sari" x={300} y={1137} s={6.4} dir={1} pose={{ ...POSE.timpuh, lean: 8, head: 4, aF: [70, 30], aB: [60, 30] }} />
+      <Crib x={450} y={1425} w={400} h={505} bars={7}><Bedong id="t13b" x={200} y={-375} s={3} /></Crib>
+      <rect x={0} y={1425} width={1080} height={500} fill={INK} />
     </Bingkai>
   );
 };

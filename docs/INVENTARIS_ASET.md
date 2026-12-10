@@ -16,7 +16,7 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 | Kampung senja: deretan rumah, kelapa, tukang pulang | KS07, KS24 | 🟡 dibandingkan: KS07, KS24 |
 | Jalan desa di antara dua rumah, pagar, cahaya di ujung | PL44 | 🟡 dibandingkan: PL44 (RumahKampung) |
 | Rumah depan berventilasi + pintu | TDJ03, TDJ22 | ✅ |
-| Sumur beratap dengan kerekan | TDJ01 | 🟡 |
+| Rumah beratap + ambang menyala + jeruji (bukan sumur) | TDJ01 | ✅ dibandingkan |
 | Jemuran + rumpun pisang | TDJ00, 02, 05, 07, 23 | ✅ |
 | Pagar bambu runcing | TDJ02, TDJ10 | ✅ |
 | Sawah senja + kelapa | PL04 | 🟡 dibandingkan: PL04 |
@@ -45,7 +45,7 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 | Lampu dinding semprong | KS14, KS28, KS30 | 🟡 LampuTiang (KS14, KS28) |
 | Kain hitam terlipat / uang di laci | PL11, PL12, PL46 | 🟡 dibandingkan: PL11, PL12, PL46 (TumpukanKain, Koin, MejaLaci, BatangLilin) |
 | Ranjang bayi, bedong, dipan, lampu rak, jendela bertirai | TDJ04–21 | ✅ |
-| Bunga kamboja | TDJ09 | 🟡 |
+| Bunga kamboja + jejak bau (`BungaKamboja`, `JejakBau`) | TDJ09 | ✅ dibandingkan |
 
 ## Tokoh dan makhluk
 | Aset | Muncul di | Status |
@@ -78,3 +78,5 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 - Kelompok 4 (Kurang Selembar: KS01, KS03, KS07, KS09, KS12, KS18, KS23, KS24) — dibandingkan; tambah lemari kaca, lemari rak, rak toples, meja warung, ember, bangunan setengah jadi, rumah bertingkat, preset tukang/ningsih/wiryo.
 - Kelompok 5 (Kurang Selembar: KS00, KS20, KS21, KS31, KS35, KS36, KS40) — dibandingkan; tambah tumpukan uang, uang terbang, hantu tembus pandang, peci tinggi, tangan berarah & tebal.
 - Kelompok 6 (Kurang Selembar: KS13, KS14, KS16, KS28, KS32, KS39, KS42, KS48) — dibandingkan; tambah rumah papan malam, gulungan kain, lampu tiang.
+
+- Kelompok 7 (TDJ00, 01, 02, 03, 04, 08, 09, 10, 12, 13): aset baru `Jemuran` (kaos/celana/kain/popok), `BungaKamboja`, `JejakBau`; replika `ReplikaTDJxx`. Sisa beda: daun pisang referensi lebih lebar/sobek, Mbah sedikit lebih bungkuk di referensi, ruangan TDJ12 lebih gelap di referensi, pose Sari TDJ13 belum persis.

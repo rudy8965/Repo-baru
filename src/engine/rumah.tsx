@@ -781,3 +781,52 @@ export const LampuTiang: React.FC<{ id: string; x: number; y: number; s?: number
     <rect x={-14} y={12} width={28} height={8} fill={INK} /><rect x={-12} y={-30} width={24} height={8} fill={INK} />
   </g>
 );
+
+/** Tali jemuran di antara dua tiang dengan pakaian putih (kaos, celana, kain, popok). */
+export const Jemuran: React.FC<{
+  x1: number; x2: number; y: number; atas: number; kendur?: number; s?: number; t?: number;
+  isi: { x: number; jenis: 'kaos' | 'celana' | 'kain' | 'popok'; s?: number }[]; tiang?: boolean;
+}> = ({ x1, x2, y, atas, kendur = 14, s = 1, t = 0, isi, tiang = true }) => {
+  const tali = (x: number) => { const u = (x - x1) / (x2 - x1); return atas + 4 * kendur * u * (1 - u); };
+  return (
+    <g>
+      {tiang && <g fill={INK}><rect x={x1 - 6} y={atas - 14} width={12} height={y - atas + 14} /><rect x={x2 - 6} y={atas - 14} width={12} height={y - atas + 14} /></g>}
+      <path d={`M ${x1} ${atas} Q ${(x1 + x2) / 2} ${atas + kendur * 2} ${x2} ${atas}`} stroke={INK} strokeWidth={3.5} fill="none" />
+      {isi.map((b, i) => {
+        const k = (b.s ?? 1) * s, gy = tali(b.x), sw = Math.sin(t * 1.3 + i * 1.7) * 2;
+        const c = '#f1e8d6', g = '#c9bda5';
+        return (
+          <g key={i} transform={`translate(${b.x} ${gy}) rotate(${sw}) scale(${k})`}>
+            {b.jenis === 'kaos' && <path d="M -15 0 L -28 9 L -21 20 L -12 15 L -12 40 L 12 40 L 12 15 L 21 20 L 28 9 L 15 0 L 6 0 Q 0 6 -6 0 Z" fill={c} />}
+            {b.jenis === 'celana' && <path d="M -14 0 L 14 0 L 16 32 L 4 32 L 0 14 L -4 32 L -16 32 Z" fill={c} />}
+            {b.jenis === 'kain' && <g><rect x={-22} y={0} width={44} height={48} fill={c} /><path d="M -22 14 L 22 14 M -22 30 L 22 30" stroke={g} strokeWidth={2} /></g>}
+            {b.jenis === 'popok' && <path d="M -16 0 L 16 0 L 12 22 Q 0 30 -12 22 Z" fill={c} />}
+            <rect x={-3} y={-4} width={6} height={8} fill={INK} />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+/** Bunga kamboja: lima kelopak pucat dengan pusat kekuningan. */
+export const BungaKamboja: React.FC<{ x: number; y: number; s?: number; rot?: number; col?: string }> = ({ x, y, s = 1, rot = 0, col = '#5a3a22' }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    {[0, 72, 144, 216, 288].map((a) => <path key={a} transform={`rotate(${a})`} d="M 0 0 C 6 -6 10 -16 4 -22 C -2 -20 -6 -10 0 0 Z" fill={col} />)}
+    <circle r={3.5} fill="#8a6234" />
+  </g>
+);
+
+/** Jejak bau/asap tipis berliku dari satu titik ke titik lain (misal bau kamboja dari jendela). */
+export const JejakBau: React.FC<{ id: string; dari: [number, number]; ke: [number, number]; t: number; o?: number; col?: string }> = ({ id, dari, ke, t, o = 0.45, col = '#2a160a' }) => {
+  const [ax, ay] = dari, [bx, by] = ke;
+  const lines = [0, 1, 2].map((i) => {
+    const w = Math.sin(t * 1.5 + i) * 10;
+    return `M ${ax} ${ay + i * 8} C ${ax + (bx - ax) * 0.3} ${ay - 30 + w} ${ax + (bx - ax) * 0.7} ${by + 30 - w} ${bx} ${by + i * 6}`;
+  });
+  return (
+    <Kabur id={id} kuat={2.5}>
+      <g fill="none" stroke={col} strokeLinecap="round" opacity={o}>{lines.map((d, i) => <path key={i} d={d} strokeWidth={5 - i * 1.2} />)}</g>
+    </Kabur>
+  );
+};
