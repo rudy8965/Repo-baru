@@ -231,7 +231,8 @@ export type Rupa = {
   kepalaBesar?: number; // pengali ukuran kepala (tuyul ±1.5)
   konde?: 'atas' | 'belakang';
   selendangPendek?: boolean; // ujung depan selendang hanya sampai dada
-  leher?: number; // tambahan panjang leher (satuan), bawaan 0 // letak sanggul: di ubun-ubun (bawaan) atau konde di belakang kepala
+  leher?: number; // tambahan panjang leher (satuan), bawaan 0
+  peciTinggi?: number; // tambahan tinggi peci (satuan) // letak sanggul: di ubun-ubun (bawaan) atau konde di belakang kepala
   telinga?: boolean; // telinga lebar runcing (tuyul)
 };
 
@@ -253,7 +254,7 @@ export const PRESET = {
   berselubung: { badan: 'laki', rambut: 'pendek', bawah: 'celana', atasan: 'kemeja', selubung: true, gemuk: 1.05 },
   tukang: { badan: 'laki', rambut: 'pendek', bawah: 'celana', atasan: 'kaos', gemuk: 0.95 },
   ningsih: { badan: 'perempuan', rambut: 'sanggul', bawah: 'kain', atasan: 'kebaya', gemuk: 0.95 },
-  wiryo: { badan: 'laki', rambut: 'peci', bawah: 'sarung', atasan: 'kemeja', gemuk: 0.8, tinggi: 1.05, leher: 1.5 },
+  wiryo: { badan: 'laki', rambut: 'peci', bawah: 'sarung', atasan: 'kemeja', gemuk: 0.8, tinggi: 1.05, leher: 1.5, peciTinggi: 3, kepalaBesar: 1.2 },
   tuyul: { badan: 'laki', rambut: 'botak', bawah: 'celana', atasan: 'kaos', tinggi: 0.52, gemuk: 0.85, kepalaBesar: 1.6, telinga: true },
 } satisfies Record<string, Rupa>;
 export type NamaPreset = keyof typeof PRESET;
@@ -355,7 +356,7 @@ export const Figure: React.FC<{
       case 'kerudung': return <><circle cx={C[0]} cy={C[1]} r={7.4} /><path d={smooth([hp(-7, 2), hp(0, 8), hp(6.6, 2.6), hp(4.6, -6), geser(at(S, -2, 7.5), 3), geser(at(S, -5, 0), 4), geser(at(S, -2, -7.5), 3)])} /></>;
       case 'kuncir': return <><circle cx={hp(-0.6, 0)[0]} cy={hp(-0.6, 0)[1]} r={6.6} /><path d={smooth([hp(-5.6, 3.6), geser(hp(-11, 1), 1.5), geser(hp(-12, -6), 3), geser(hp(-8, -3), 2.2), hp(-5, 0.5)])} /></>;
       case 'pendek': return <path d={rambutLaki} />;
-      case 'peci': return <><path d={rambutLaki} /><path d={poly([hp(-6.4, 3.4), hp(6.4, 3.4), hp(5.8, 7.6), hp(-5.8, 7.6)])} /></>;
+      case 'peci': return <><path d={rambutLaki} /><path d={poly([hp(-6.4, 3.4), hp(6.4, 3.4), hp(5.8, 7.6 + (R.peciTinggi ?? 0)), hp(-5.8, 7.6 + (R.peciTinggi ?? 0))])} /></>;
       case 'caping': return <path d={poly([hp(-15, 3.4), hp(15, 3.4), hp(0, 12)])} />;
       default: return null;
     }

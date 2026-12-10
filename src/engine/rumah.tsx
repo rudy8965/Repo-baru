@@ -337,7 +337,7 @@ export const Celeng: React.FC<{ x: number; y: number; s?: number; t: number; dir
 };
 
 /** Tangan hantu menjulur dari atas layar (Kurang Selembar): tangan kurus, jari panjang sedikit menekuk, bergerak pelan. raih 0..1. */
-export const TanganHantu: React.FC<{ x: number; y: number; s?: number; t: number; raih?: number; col?: string }> = ({ x, y, s = 1, t, raih = 1, col = '#0d0604' }) => {
+export const TanganHantu: React.FC<{ x: number; y: number; s?: number; t: number; raih?: number; col?: string; sudut?: number; tebal?: number }> = ({ x, y, s = 1, t, raih = 1, col = '#0d0604', sudut = -25, tebal = 1 }) => {
   const g = Math.sin(t * 1.4) * 2;
   const jari = (bx: number, by: number, a0: number, len: number, i: number) => {
     const tekuk = 9 + Math.sin(t * 2 + i * 0.8) * 5 + (1 - raih) * 20;
@@ -346,10 +346,10 @@ export const TanganHantu: React.FC<{ x: number; y: number; s?: number; t: number
     const p1 = [bx + Math.sin(rad(a0)) * len * 0.45, by + Math.cos(rad(a0)) * len * 0.45];
     const p2 = [p1[0] + Math.sin(rad(a1)) * len * 0.33, p1[1] + Math.cos(rad(a1)) * len * 0.33];
     const p3 = [p2[0] + Math.sin(rad(a2)) * len * 0.22, p2[1] + Math.cos(rad(a2)) * len * 0.22];
-    return <path key={i} d={`M ${bx} ${by} L ${p1[0]} ${p1[1]} L ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]}`} stroke={col} strokeWidth={19 - i * 1} strokeLinecap="round" strokeLinejoin="round" fill="none" />;
+    return <path key={i} d={`M ${bx} ${by} L ${p1[0]} ${p1[1]} L ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]}`} stroke={col} strokeWidth={(19 - i * 1) * tebal} strokeLinecap="round" strokeLinejoin="round" fill="none" />;
   };
   return (
-    <g transform={`translate(${x} ${y - (1 - raih) * 400}) scale(${s}) rotate(${-25 + g})`} fill={col}>
+    <g transform={`translate(${x} ${y - (1 - raih) * 400}) scale(${s}) rotate(${sudut + g})`} fill={col}>
       <path d="M -24 -420 C -22 -300 -26 -180 -30 -70 L 30 -70 C 28 -180 26 -300 26 -420 Z" />
       <path d="M -36 -90 C -50 -40 -46 0 -36 18 L 50 18 C 62 -10 58 -56 38 -90 Z" />
       {jari(-28, 10, -8, 118, 0)}{jari(-8, 16, -2, 138, 1)}{jari(12, 16, 4, 134, 2)}{jari(32, 10, 10, 112, 3)}
@@ -712,5 +712,35 @@ export const LemariKaca: React.FC<{ x: number; y: number; w: number; h: number; 
     <rect x={0} y={-h + 22} width={w} height={h - 22} fill={col} />
     {[0, 1].map((i) => <rect key={i} x={16 + i * (w / 2 - 8)} y={-h + 50} width={w / 2 - 24} height={h * 0.52} fill="#b98a4a" opacity={0.28} stroke="#4a3020" strokeWidth={4} />)}
     <rect x={16} y={-h * 0.36} width={w - 32} height={h * 0.2} fill="none" stroke="#4a3020" strokeWidth={4} />
+  </g>
+);
+
+/** Tumpukan uang kertas (gepok) mendatar. */
+export const TumpukanUang: React.FC<{ x: number; y: number; w?: number; n?: number; col?: string }> = ({ x, y, w = 300, n = 5, col = INK }) => (
+  <g transform={`translate(${x} ${y})`}>
+    {Array.from({ length: n }, (_, i) => <rect key={i} x={(i % 2) * 6} y={-14 * (i + 1)} width={w} height={11} rx={2} fill={col} stroke="#4a3020" strokeWidth={1.5} />)}
+  </g>
+);
+
+/** Lembaran uang beterbangan (melayang pelan). */
+export const UangTerbang: React.FC<{ x: number; y: number; w: number; h: number; t: number; n?: number; warna?: string }> = ({ x, y, w, h, t, n = 12, warna = '#a7b2c2' }) => {
+  const r = acak(n * 13);
+  return (
+    <g>{Array.from({ length: n }, (_, i) => {
+      const px = x + r() * w, py = y + r() * h, a = r() * 360 + t * (20 + r() * 30), ky = Math.sin(t * 1.3 + i) * 10;
+      return <rect key={i} x={px - 18} y={py + ky - 6} width={36} height={12} fill={warna} opacity={0.55} transform={`rotate(${a} ${px} ${py + ky})`} />;
+    })}</g>
+  );
+};
+
+/** Hantu tembus pandang (Pak Wiryo biru): tokoh dibuat transparan, kabur pelan, makin bawah makin larut ke kabut. */
+export const HantuTembus: React.FC<{ id: string; y0: number; y1: number; o?: number; kabur?: number; children: React.ReactNode }> = ({ id, y0, y1, o = 0.55, kabur = 2, children }) => (
+  <g opacity={o}>
+    <defs>
+      <linearGradient id={`${id}-m`} x1="0" y1={y0} x2="0" y2={y1} gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#fff" /><stop offset="0.6" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+      <mask id={`${id}-mk`}><rect x={-2000} y={-2000} width={5000} height={5000} fill={`url(#${id}-m)`} /></mask>
+      <filter id={`${id}-f`} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation={kabur} /></filter>
+    </defs>
+    <g mask={`url(#${id}-mk)`} filter={`url(#${id}-f)`}>{children}</g>
   </g>
 );

@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { Backdrop, Bayangan, FPS, Figure, Glow, Grain, INK, POSE, PRESET, gait } from './kit';
 import { Fonts } from './Cerita';
 import { Angin } from './angin';
-import { LemariKaca, BangunanSetengahJadi, Baskom, Ember, LemariRak, MejaWarung, MesinJahit, RakToples, RumahBertingkat, RumahPotong, Yuyu, BatangLilin, Koin, MejaLaci, RumahKampung, LemariPakaian, Bintik, JendelaMalam, KabutLantai, KainSelimut, TumpukanKain, Kabur, Bangku, JamDinding, JendelaPapan, MejaPendek, PintuKamar, Dinding, KalengBiskuit, KalengBulat, LampuGantung, Lilin, PintuMalam, RakRadio, TanganHantu, Celeng } from './rumah';
+import { Cermin, GelasSusu, HantuTembus, Permen, SinarCahaya, TumpukanUang, UangTerbang, LemariKaca, BangunanSetengahJadi, Baskom, Ember, LemariRak, MejaWarung, MesinJahit, RakToples, RumahBertingkat, RumahPotong, Yuyu, BatangLilin, Koin, MejaLaci, RumahKampung, LemariPakaian, Bintik, JendelaMalam, KabutLantai, KainSelimut, TumpukanKain, Kabur, Bangku, JamDinding, JendelaPapan, MejaPendek, PintuKamar, Dinding, KalengBiskuit, KalengBulat, LampuGantung, Lilin, PintuMalam, RakRadio, TanganHantu, Celeng } from './rumah';
 import { Kelapa, PagarBambu, Semak } from './luar';
 
 /** Adegan pembanding: dibuat ulang dari frame video referensi untuk memastikan aset sama. */
@@ -488,6 +488,114 @@ export const ReplikaKS07: React.FC = () => {
       <Figure kind="ningsih" x={64} y={1140} s={3.4} pose={POSE.berdiri} />
       <Figure kind="bayu" x={544} y={1140} s={3.4} pose={{ ...POSE.berdiri, aF: [30, 30] }} />
       <Figure kind="wiryo" x={644} y={1140} s={3.4} dir={-1} pose={{ ...POSE.berdiri, aF: [40, 40] }} />
+    </Bingkai>
+  );
+};
+
+// ------------------------------------------------------------- kelompok 5: Kurang Selembar (malam, hantu, cermin)
+/** KS00: tangan mengambil selembar uang dari tumpukan di samping kaleng. */
+export const ReplikaKS00: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="KURANG SELEMBAR">
+      <Backdrop id="k00" lx={520} ly={700} r={900} floor={1112} bright={0.75} />
+      <rect x={0} y={1112} width={880} height={180} fill={INK} />
+      <KalengBiskuit x={60} y={1100} s={0.95} uang={0} />
+      <g transform="translate(380 1090) rotate(-14)"><rect x={0} y={-500} width={44} height={500} fill={INK} /></g>
+      <TumpukanUang x={460} y={1104} w={310} n={5} />
+      <TanganHantu x={610} y={840} s={1.2} t={t} sudut={62} col={INK} tebal={1.5} />
+      <rect x={480} y={930} width={170} height={10} fill={INK} transform="rotate(-14 560 935)" />
+    </Bingkai>
+  );
+};
+
+/** KS20: gelas susu dan permen di meja, tangan kecil menjulur dari kanan. */
+export const ReplikaKS20: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="KURANG SELEMBAR">
+      <Backdrop id="k20" lx={540} ly={620} r={1000} floor={1120} />
+      <rect x={60} y={1120} width={1020} height={20} fill={INK} />
+      <rect x={0} y={1140} width={1080} height={200} fill={INK} />
+      <GelasSusu id="k20g" x={244} y={1120} s={1.7} />
+      <Permen x={384} y={1100} s={1.6} /><Permen x={504} y={1104} s={1.6} /><Permen x={684} y={1100} s={1.6} />
+      <TanganHantu x={830} y={930} s={0.62} t={t} sudut={78} col={INK} tebal={1.8} />
+    </Bingkai>
+  );
+};
+
+/** KS31: Sugeng berbaring sakit di dipan. */
+export const ReplikaKS31: React.FC = () => (
+  <Bingkai judul="KURANG SELEMBAR">
+    <Backdrop id="k31" lx={540} ly={500} r={1100} floor={1140} />
+    <rect x={0} y={1140} width={1080} height={800} fill={INK} />
+    <ellipse cx={700} cy={1100} rx={130} ry={46} fill={INK} />
+    <rect x={0} y={1060} width={800} height={90} fill={INK} />
+    <Figure kind={{ badan: 'laki', rambut: 'pendek', bawah: 'sarung', atasan: 'kaos', gemuk: 1.45, kepalaBesar: 1.3 }} x={-60} y={1030} s={8.4} dir={-1} rot={-90} pose={{ ...POSE.berdiri, head: -14 }} />
+  </Bingkai>
+);
+
+/** KS35: Pak Wiryo muncul tembus pandang di ambang pintu biru berkabut. */
+export const ReplikaKS35: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="KURANG SELEMBAR">
+      <Backdrop id="k35" lx={540} ly={700} r={1300} floor={1400} tone="biru" bright={0.9} />
+      <rect x={80} y={380} width={1008} height={940} fill="#8e9bb0" opacity={0.45} />
+      <path d="M 80 1000 L 360 820 L 520 980 L 760 860 L 1088 1060 L 1088 1320 L 80 1320 Z" fill="#6a7690" opacity={0.4} />
+      <HantuTembus id="k35h" y0={520} y1={1250} o={0.75}>
+        <Figure kind={{ ...PRESET.wiryo, gemuk: 1.2 }} x={500} y={1780} s={12} dir={1} pose={{ ...POSE.berdiri, head: 6 }} col="#262c3a" />
+      </HantuTembus>
+      <KabutLantai id="k35k" y={1260} t={t} o={0.55} warna="#c9d3e2" />
+    </Bingkai>
+  );
+};
+
+/** KS36: Pak Wiryo berdiri di pintu, lembaran uang melayang, Ningsih kabur di depan. */
+export const ReplikaKS36: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="KURANG SELEMBAR">
+      <Backdrop id="k36" lx={540} ly={700} r={1300} floor={1500} tone="biru" bright={0.85} />
+      <rect x={120} y={400} width={760} height={1100} fill="#9aa6ba" opacity={0.45} />
+      <HantuTembus id="k36h" y0={540} y1={1500} o={0.85} kabur={1}>
+        <Figure kind={{ ...PRESET.wiryo, gemuk: 1.15 }} x={470} y={1640} s={12} dir={1} pose={{ ...POSE.berdiri, aF: [30, 20] }} col="#1c2130" />
+      </HantuTembus>
+      <UangTerbang x={600} y={940} w={200} h={280} t={t} n={10} />
+      <Kabur id="k36b" kuat={16}><Figure kind="ningsih" x={60} y={2350} s={15} dir={1} pose={POSE.berdiri} col="#0c0f16" /></Kabur>
+      <KabutLantai id="k36k" y={1450} t={t} o={0.4} warna="#c9d3e2" />
+    </Bingkai>
+  );
+};
+
+/** KS40: Ningsih melepas cermin dari pintu lemari (biru gelap). */
+export const ReplikaKS40: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="KURANG SELEMBAR">
+      <Backdrop id="k40" lx={300} ly={800} r={1200} floor={1320} tone="biru" bright={0.8} />
+      <rect x={912} y={0} width={40} height={1320} fill={INK} />
+      <LemariPakaian x={32} y={1320} s={1.6} col="#0e1018" garis="#3a4658" />
+      <Cermin id="k40c" x={260} y={1220} w={200} h={430} t={t} pantul={0.6} />
+      <Figure kind="ningsih" x={560} y={1320} s={8.6} dir={-1} pose={{ ...POSE.berdiri, aF: [60, 40], head: 6 }} col="#0e1018" />
+    </Bingkai>
+  );
+};
+
+/** KS21: Ningsih di depan lemari rak, sinar pagi dari kanan, gelas susu di lantai. */
+export const ReplikaKS21: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="KURANG SELEMBAR">
+      <Backdrop id="k21" lx={820} ly={600} r={1100} floor={1240} />
+      <rect x={0} y={120} width={1080} height={26} fill={INK} />
+      <SinarCahaya id="k21s" x={1080} y={300} w={420} panjang={1100} sudut={52} t={t} o={0.3} />
+      <LemariRak x={200} y={1240} w={560} h={860} rak={[0.32, 0.58]}>
+        <g fill="#2a1a10" stroke="#6a4a2a" strokeWidth={3}><rect x={80} y={-600} width={140} height={90} />{[0, 1, 2].map((i) => <line key={i} x1={88} y1={-584 + i * 26} x2={212} y2={-584 + i * 26} />)}</g>
+        <KalengBiskuit x={380} y={-380} s={0.3} uang={0} />
+      </LemariRak>
+      <Figure kind="ningsih" x={790} y={1240} s={8.4} dir={-1} pose={{ ...POSE.berdiri, aF: [70, 10] }} />
+      <GelasSusu id="k21g" x={564} y={1240} s={0.6} />
     </Bingkai>
   );
 };

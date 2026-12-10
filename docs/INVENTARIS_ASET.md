@@ -40,8 +40,8 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 | Kaleng uang | KS04, KS22, KS29, KS41 | 🟡 |
 | Dompet | KS08 | ❌ |
 | Baskom + yuyu | KS12–16 | 🟡 dibandingkan: KS12 |
-| Gelas susu, permen, kelereng | KS19–20, KS32 | 🟡 |
-| Cermin pintu lemari | KS39–41 | 🟡 |
+| Gelas susu, permen, kelereng | KS19–20, KS32 | 🟡 dibandingkan: KS20 |
+| Cermin pintu lemari | KS39–41 | 🟡 dibandingkan: KS40 |
 | Lampu dinding semprong | KS30 | 🟡 |
 | Kain hitam terlipat / uang di laci | PL11, PL12, PL46 | 🟡 dibandingkan: PL11, PL12, PL46 (TumpukanKain, Koin, MejaLaci, BatangLilin) |
 | Ranjang bayi, bedong, dipan, lampu rak, jendela bertirai | TDJ04–21 | ✅ |
@@ -52,15 +52,15 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 |---|---|---|
 | Lastri berselendang (konde belakang) | PL00–03, PL15, PL17, PL20, PL27, PL34, PL37, PL40 | 🟡 dibandingkan: PL00, PL15, PL08 |
 | Parman (berselubung kain hitam) | PL05–07, PL23–28 | 🟡 dibandingkan: PL11, PL24, PL26 |
-| Ningsih, Sugeng (berbaring sakit) | KS | 🟡 |
-| Pak Wiryo (peci tinggi, kurus) | KS10, KS25–26, KS35–37 | ❌ |
-| Hantu biru tembus pandang + kabut | KS35–37 | ❌ |
+| Ningsih, Sugeng (berbaring sakit) | KS | 🟡 dibandingkan: KS03, KS09, KS21, KS31 |
+| Pak Wiryo (peci tinggi, kurus) | KS07, KS10, KS25–26, KS35–37 | 🟡 dibandingkan: KS07, KS35, KS36 |
+| Hantu biru tembus pandang + kabut | KS35–37 | 🟡 dibandingkan: KS35, KS36 (HantuTembus) |
 | Tukang membawa cangkul/ember | KS24 | 🟡 dibandingkan: KS24 |
 | Mbah (perempuan tua) | TDJ02, TDJ10 | ✅ |
 | Sari, Bayu, Laras | TDJ | ✅ |
 | Bayangan raksasa di dinding | PL01–03, PL06–07, PL15–16, PL40 | 🟡 |
 | Celeng | PL10, PL38 | 🟡 dibandingkan: PL10, PL38 |
-| Tangan hantu / tangan mengambil uang | KS00, KS04 | 🟡 |
+| Tangan hantu / tangan mengambil uang | KS00, KS04, KS20 | 🟡 dibandingkan: KS00, KS04, KS20 |
 | Bayangan kuntilanak di tirai | TDJ19 | ✅ |
 
 ## Efek
@@ -76,3 +76,4 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 - Kelompok 2 (malam biru Penjaga Lilin: PL10, PL11, PL22, PL24, PL26, PL32) — dibandingkan; tambah warna kelabu & biru, kain selimut, tumpukan kain, bintik lumpur, tudung kain hitam baru.
 - Kelompok 3 (siang & luar Penjaga Lilin: PL04, PL05, PL12, PL30, PL36, PL39, PL44, PL46) — dibandingkan; tambah batang lilin, koin, rumah kampung, meja berlaci.
 - Kelompok 4 (Kurang Selembar: KS01, KS03, KS07, KS09, KS12, KS18, KS23, KS24) — dibandingkan; tambah lemari kaca, lemari rak, rak toples, meja warung, ember, bangunan setengah jadi, rumah bertingkat, preset tukang/ningsih/wiryo.
+- Kelompok 5 (Kurang Selembar: KS00, KS20, KS21, KS31, KS35, KS36, KS40) — dibandingkan; tambah tumpukan uang, uang terbang, hantu tembus pandang, peci tinggi, tangan berarah & tebal.
