@@ -52,3 +52,8 @@ Tokoh: preset `jatmiko`; `<Figure wajah="#e4e6e2" senyum={0..1}>` = wajah putih 
 
 ## Hutan detail (`hutan.tsx`)
 `GarisHutan` (cakrawala hutan bergerigi + pohon menjulang, untuk lapisan jauh), `PohonHutan` (batang berakar papan, cabang, tajuk gumpal daun bertepi daun kecil, sulur; `polos` = batang + sulur saja untuk latar paling depan), `BarisHutan` (barisan pohon + semak), `Pakis`. Semua ikut `<Angin>`. `JalanHutan` di `truk.tsx` sudah memakainya.
+
+## Ruang makan & efek suara (Piring Keempat)
+- `makan.tsx`: `DindingPapan`, `MejaMakan`, `KursiMakan`, `Piring` (nasi/kosong), `Gelas` (bergetar), `Sendok`, `BakulNasi`, `Teko`, `LemariTua` (pintu dibuka), `FotoLama` (sepia, bisa dibalik + tulisan), `TeleponPutar`, `GagangTelepon`, `SinarPagi`, `LampuAyun`, `Tongkat`.
+- Tokoh: preset `kakekWiryo` (peci, koko, sarung kotak, kumis-jenggot, kacamata); `Arwah` (`arwah.tsx`) = tokoh samar berpendar.
+- **Efek suara**: `scripts/sfx_lib.py` (bunyi sintetis: denting piring/sendok, sendok jatuh, ketukan kayu, gelas bergetar, derit, kursi digeser, langkah, kertas, telepon putar, jangkrik, jam, burung, dengung, hentakan, kotak musik, lonceng). Tiap video punya `sfx.py` berisi daftar bunyi + waktunya (dihitung dari awal adegan), jalankan `python3 src/videos/<slug>/sfx.py` → `public/<slug>/sfx.m4a`, lalu isi `sfx:` di `index.ts`.

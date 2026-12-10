@@ -14,6 +14,7 @@ export type Cerita = {
   judul: string; // judul kecil di atas layar
   durasi: number; // detik
   audio: string; // berkas di public/, mis. "tawa3/narasi.m4a"
+  sfx?: string; // efek suara (opsional), mis. "piring-keempat/sfx.m4a" — dibuat dengan scripts/sfx_lib.py
   shots: Shot[];
   subs: Sub[];
   Thumb?: React.FC; // thumbnail 1280x720
@@ -101,6 +102,7 @@ export const CeritaVideo: React.FC<{ cerita: Cerita }> = ({ cerita }) => (
   <AbsoluteFill style={{ background: '#050201' }}>
     <Fonts />
     <Audio src={staticFile(cerita.audio)} />
+    {cerita.sfx && <Audio src={staticFile(cerita.sfx)} />}
     {cerita.shots.map(([a, b], i) => (
       <Sequence key={i} from={Math.round(a * FPS)} durationInFrames={Math.round((b - a) * FPS)}>
         <ShotView shots={cerita.shots} i={i} />

@@ -234,6 +234,10 @@ export type Rupa = {
   leher?: number; // tambahan panjang leher (satuan), bawaan 0
   peciTinggi?: number; // tambahan tinggi peci (satuan) // letak sanggul: di ubun-ubun (bawaan) atau konde di belakang kepala
   telinga?: boolean; // telinga lebar runcing (tuyul)
+  jenggot?: boolean; // kumis + jenggot tipis runcing (orang tua)
+  kacamata?: boolean; // kacamata bundar berbingkai tipis (berkilau)
+  sarungKotak?: boolean; // motif kotak-kotak samar di sarung
+  koko?: boolean; // baju koko: kerah tegak + kancing depan
 };
 
 /** Preset tokoh. Pakai: <Figure kind="nenek" .../> atau kind={{ ...PRESET.sari, rambut: 'terurai' }} */
@@ -255,6 +259,7 @@ export const PRESET = {
   tukang: { badan: 'laki', rambut: 'pendek', bawah: 'celana', atasan: 'kaos', gemuk: 0.95 },
   ningsih: { badan: 'perempuan', rambut: 'sanggul', bawah: 'kain', atasan: 'kebaya', gemuk: 0.95 },
   wiryo: { badan: 'laki', rambut: 'peci', bawah: 'sarung', atasan: 'kemeja', gemuk: 0.8, tinggi: 1.05, leher: 1.5, peciTinggi: 3, kepalaBesar: 1.2 },
+  kakekWiryo: { badan: 'laki', rambut: 'peci', bawah: 'sarung', atasan: 'kemeja', tinggi: 0.95, gemuk: 0.82, bungkuk: 12, leher: 0.6, peciTinggi: 1.4, jenggot: true, kacamata: true, sarungKotak: true, koko: true },
   jatmiko: { badan: 'laki', rambut: 'peci', bawah: 'celana', atasan: 'kemeja', gemuk: 1.12, bungkuk: 4 },
   tuyul: { badan: 'laki', rambut: 'botak', bawah: 'celana', atasan: 'kaos', tinggi: 0.52, gemuk: 0.85, kepalaBesar: 1.6, telinga: true },
 } satisfies Record<string, Rupa>;
@@ -382,6 +387,18 @@ export const Figure: React.FC<{
           {senyum > 0 && <path d={`M ${hp(0.4, -2.6)[0]} ${hp(0.4, -2.6)[1]} Q ${hp(2.6, -2.6 - senyum * 1.6)[0]} ${hp(2.6, -2.6 - senyum * 1.6)[1]} ${hp(5, -2.2)[0]} ${hp(5, -2.2)[1]}`} stroke={col} strokeWidth={0.45} fill="none" opacity={senyum * 0.7} />}
         </g>
       )}
+      {R.jenggot && (
+        <g stroke="none" fill={wajah ? '#cfd3d2' : col} opacity={wajah ? 0.75 : 1}>
+          <path d={`M ${hp(4.4, -2.2)[0]} ${hp(4.4, -2.2)[1]} Q ${hp(7.4, -2.6)[0]} ${hp(7.4, -2.6)[1]} ${hp(7.8, -3.8)[0]} ${hp(7.8, -3.8)[1]} Q ${hp(5.6, -3.4)[0]} ${hp(5.6, -3.4)[1]} ${hp(4, -3)[0]} ${hp(4, -3)[1]} Z`} />
+          <path d={`M ${hp(1.6, -5.2)[0]} ${hp(1.6, -5.2)[1]} Q ${hp(4.6, -6)[0]} ${hp(4.6, -6)[1]} ${hp(5.4, -5)[0]} ${hp(5.4, -5)[1]} Q ${hp(5.6, -10)[0]} ${hp(5.6, -10)[1]} ${hp(4.6, -13)[0]} ${hp(4.6, -13)[1]} Q ${hp(2.2, -9.4)[0]} ${hp(2.2, -9.4)[1]} ${hp(0.6, -6.4)[0]} ${hp(0.6, -6.4)[1]} Z`} />
+        </g>
+      )}
+      {R.kacamata && (
+        <g fill="none" strokeWidth={0.45} stroke={wajah ? '#3a3a3a' : '#d8c29a'} opacity={wajah ? 0.7 : 0.55}>
+          <circle cx={hp(4.2, 1.3)[0]} cy={hp(4.2, 1.3)[1]} r={1.5} />
+          <path d={`M ${hp(2.7, 1.5)[0]} ${hp(2.7, 1.5)[1]} L ${hp(-2.4, 2.2)[0]} ${hp(-2.4, 2.2)[1]}`} />
+        </g>
+      )}
       {R.telinga && <path d={`M ${hp(-1, 1)[0]} ${hp(-1, 1)[1]} L ${hp(-9.5, 6.5)[0]} ${hp(-9.5, 6.5)[1]} L ${hp(-3.5, -2.5)[0]} ${hp(-3.5, -2.5)[1]} Z`} />}
     </g>
   );
@@ -395,8 +412,23 @@ export const Figure: React.FC<{
       {line(P, kB, (rok ? 7 : 8.4) * gm)}{line(kB, fB, (rok ? 5.4 : 6.6) * gm)}{foot(fB, 'fb')}
       {line(P, kF, (rok ? 7 : 8.4) * gm)}{line(kF, fF, (rok ? 5.4 : 6.6) * gm)}{foot(fF, 'ff')}
       {rok && <path d={skirt} stroke="none" />}
+      {rok && R.sarungKotak && !siluet && (
+        <g stroke="none">
+          <defs><clipPath id={`${fid}-sk`}><path d={skirt} /></clipPath></defs>
+          <g clipPath={`url(#${fid}-sk)`} opacity={0.22}>
+            {Array.from({ length: 9 }, (_, i) => <rect key={`h${i}`} x={-30} y={P[1] - 2 + i * 3.4} width={60} height={0.9} fill="#c9a26a" />)}
+            {Array.from({ length: 14 }, (_, i) => <rect key={`v${i}`} x={-24 + i * 3.4} y={P[1] - 4} width={0.9} height={40} fill="#c9a26a" />)}
+          </g>
+        </g>
+      )}
       <path d={torso} stroke="none" />
       {line(neckA, neckB, 4.2)}
+      {R.koko && !siluet && (
+        <g stroke="none">
+          <path d={`M ${at(S, 0.5, 2.6)[0]} ${at(S, 0.5, 2.6)[1]} L ${at(S, 3.2, 2.2)[0]} ${at(S, 3.2, 2.2)[1]} L ${at(S, 3.2, 3.8)[0]} ${at(S, 3.2, 3.8)[1]} L ${at(S, 0.5, 4.2)[0]} ${at(S, 0.5, 4.2)[1]} Z`} />
+          {[3, 8, 13].map((f) => <circle key={f} cx={at(S, -f, 5.6)[0]} cy={at(S, -f, 5.6)[1]} r={0.45} fill="#8a6a44" opacity={0.8} />)}
+        </g>
+      )}
       {face}
       {R.selendang && (() => {
         // selendang putih seperti Lastri (Penjaga Lilin): pita lebar menutup bahu & punggung atas,
