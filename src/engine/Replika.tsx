@@ -3,7 +3,8 @@ import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { Backdrop, Bayangan, FPS, Figure, Glow, Grain, INK, POSE, PRESET, gait } from './kit';
 import { Fonts } from './Cerita';
 import { Angin } from './angin';
-import { Bintik, JendelaMalam, KabutLantai, KainSelimut, TumpukanKain, Kabur, Bangku, JamDinding, JendelaPapan, MejaPendek, PintuKamar, Dinding, KalengBiskuit, KalengBulat, LampuGantung, Lilin, PintuMalam, RakRadio, TanganHantu, Celeng } from './rumah';
+import { BatangLilin, Koin, MejaLaci, RumahKampung, LemariPakaian, Bintik, JendelaMalam, KabutLantai, KainSelimut, TumpukanKain, Kabur, Bangku, JamDinding, JendelaPapan, MejaPendek, PintuKamar, Dinding, KalengBiskuit, KalengBulat, LampuGantung, Lilin, PintuMalam, RakRadio, TanganHantu, Celeng } from './rumah';
+import { Kelapa, PagarBambu, Semak } from './luar';
 
 /** Adegan pembanding: dibuat ulang dari frame video referensi untuk memastikan aset sama. */
 const Bingkai: React.FC<{ judul: string; children: React.ReactNode }> = ({ judul, children }) => (
@@ -245,3 +246,136 @@ export const ReplikaPL32: React.FC = () => {
     </Bingkai>
   );
 };
+
+// ------------------------------------------------------------- kelompok 3: siang & luar Penjaga Lilin
+/** PL04: Parman dan Lastri berjalan di pematang senja, dua pohon kelapa. */
+export const ReplikaPL04: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="PENJAGA LILIN">
+      <Backdrop id="p04" lx={540} ly={1000} r={900} floor={1140} tone="dusk" />
+      <Glow id="p04g" x={540} y={1010} r={520} o={0.45} c="#ffd08a" />
+      <path d="M -20 1030 L 80 1005 L 180 1020 L 300 998 L 420 1018 L 560 1000 L 700 1016 L 840 996 L 960 1014 L 1100 1000 L 1100 1060 L -20 1060 Z" fill="#7a4a26" opacity={0.75} />
+      <rect x={0} y={1050} width={1080} height={90} fill="#c98a4a" opacity={0.35} />
+      <Kabur id="p04k" kuat={4}><Kelapa x={400} y={1060} s={0.5} t={t} col="#3a2010" lengkung={10} /><Kelapa x={840} y={1050} s={0.55} t={t + 1} col="#3a2010" lengkung={0} /></Kabur>
+      <rect x={0} y={1140} width={1080} height={200} fill={INK} />
+      <Figure kind={{ ...PRESET.lastri, selendang: false }} x={360} y={1140} s={2.5} pose={gait(1.2)} />
+      <Figure kind="bayu" x={580} y={1140} s={2.7} pose={gait(2.1)} />
+      <Semak x={30} y={1150} s={0.5} t={t} col={INK} />
+    </Bingkai>
+  );
+};
+
+/** PL05: Parman close-up memegang lilin putih dan kain hitam terlipat di lengan. */
+export const ReplikaPL05: React.FC = () => (
+  <Bingkai judul="PENJAGA LILIN">
+    <Backdrop id="p05" lx={720} ly={760} r={1000} floor={1920} />
+    <Dinding id="p05d" pola="anyaman" h={1920} o={0.22} ukuran={190} />
+    {/* Parman tampak samping, besar di kiri; tangan memegang lilin putih tegak, kain hitam terlipat di lengan */}
+    <g fill={INK}>
+      <circle cx={150} cy={110} r={150} />
+      <path d="M -40 240 L 230 250 C 300 300 330 420 340 560 C 360 760 380 900 360 1100 L 340 1920 L -40 1920 Z" />
+      <path d="M 300 600 C 380 760 420 880 470 930 L 560 930 L 570 980 L 470 1000 C 380 960 300 860 260 760 Z" />
+      <ellipse cx={555} cy={955} rx={34} ry={44} />
+    </g>
+    <BatangLilin x={532} y={1020} s={2} />
+    <g fill={INK}><path d="M 520 930 q 20 -10 48 2 l -4 30 q -20 -8 -44 -4 Z" /></g>
+    <path d="M -10 1190 C 150 1170 330 1190 430 1240 C 450 1300 400 1350 300 1365 L -10 1365 Z" fill="#0b0604" />
+    <path d="M 20 1260 C 160 1250 300 1262 410 1280" stroke="#2a1a10" strokeWidth={4} fill="none" />
+  </Bingkai>
+);
+
+/** PL12: tumpukan kain hitam berisi uang di meja, koin berjajar. */
+export const ReplikaPL12: React.FC = () => (
+  <Bingkai judul="PENJAGA LILIN">
+    <Backdrop id="p12" lx={500} ly={800} r={1200} floor={1048} tone="kelabu" bright={0.55} />
+    <Dinding id="p12d" pola="anyamanHalus" h={1048} o={0.2} ukuran={70} />
+    <rect x={764} y={0} width={60} height={1048} fill={INK} />
+    <rect x={0} y={718} width={1080} height={22} fill={INK} />
+    <rect x={0} y={1040} width={1080} height={60} fill={INK} />
+    <TumpukanKain x={520} y={1042} s={2.1} uang={5} />
+    <Koin x={210} y={1052} n={7} jarak={78} />
+  </Bingkai>
+);
+
+/** PL30: Lastri berdiri di ambang pintu terang, Parman duduk di bangku. */
+export const ReplikaPL30: React.FC = () => (
+  <Bingkai judul="PENJAGA LILIN">
+    <Backdrop id="p30" lx={420} ly={760} r={1100} floor={1220} />
+    <Dinding id="p30d" pola="anyaman" h={1220} o={0.34} ukuran={110} />
+    <rect x={0} y={170} width={1080} height={22} fill={INK} />
+    <rect x={16} y={600} width={260} height={620} fill="#ffcf80" />
+    <Glow id="p30g" x={146} y={900} r={300} o={0.4} c="#ffe0a0" />
+    <rect x={0} y={580} width={300} height={22} fill={INK} /><rect x={0} y={600} width={16} height={620} fill={INK} /><rect x={276} y={600} width={22} height={620} fill={INK} />
+    <Figure kind="lastri" x={150} y={1220} s={5.2} pose={{ ...POSE.berdiri, aF: [20, 70] }} />
+    <PintuKamar x={810} y={1220} w={290} h={505} kisi={3} />
+    <Bangku x={456} y={1220} w={340} h={80} />
+    <Figure kind="bayu" x={640} y={1150} s={5.4} pose={{ ...POSE.duduk, head: 4, aF: [40, 30], aB: [30, 30] }} />
+  </Bingkai>
+);
+
+/** PL36: lemari pakaian, rak dengan radio, tiang gelap. */
+export const ReplikaPL36: React.FC = () => (
+  <Bingkai judul="PENJAGA LILIN">
+    <Backdrop id="p36" lx={760} ly={700} r={1100} floor={1320} />
+    <Dinding id="p36d" pola="anyaman" h={1320} o={0.26} ukuran={110} />
+    <rect x={0} y={380} width={90} height={940} fill={INK} />
+    <LemariPakaian x={160} y={1320} s={1.35} garis="#6a4a2a" />
+    <rect x={480} y={0} width={80} height={1320} fill="#000" opacity={0.35} />
+    <RakRadio x={880} y={548} s={1.3} />
+  </Bingkai>
+);
+
+/** PL39: jam dinding, jarum di jam dua. */
+export const ReplikaPL39: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="PENJAGA LILIN">
+      <Backdrop id="p39" lx={420} ly={700} r={1300} floor={1920} />
+      <Dinding id="p39d" pola="anyaman" h={1920} o={0.3} ukuran={150} />
+      <JamDinding x={540} y={790} s={1.75} t={t} jam={2} />
+      <Kabur id="p39k" kuat={10}><circle cx={20} cy={1760} r={120} fill={INK} /></Kabur>
+    </Bingkai>
+  );
+};
+
+/** PL44: jalan kampung di antara dua rumah, pagar bambu, cahaya di ujung jalan. */
+export const ReplikaPL44: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  const rumah = '#3d2c20';
+  return (
+    <Bingkai judul="PENJAGA LILIN">
+      <Backdrop id="p44" lx={540} ly={520} r={1200} floor={1130} tone="dusk" bright={0.7} />
+      <Glow id="p44g" x={540} y={520} r={420} o={0.55} c="#ffe8b8" />
+      <RumahKampung x={-60} y={1130} w={500} h={590} atap={0.27} col={rumah} jx={0.38} />
+      <RumahKampung x={640} y={1130} w={500} h={580} atap={0.27} col={rumah} jx={0.6} />
+      <rect x={440} y={540} width={200} height={590} fill="#dcc29a" opacity={0.7} />
+      <KabutLantai id="p44f" y={1120} t={t} o={0.4} warna="#c9b08a" />
+      <PagarBambu x={0} y={1130} w={225} s={1.8} col="#2a1d14" />
+      <PagarBambu x={760} y={1130} w={180} s={1.8} col="#2a1d14" />
+      <Dinding id="p44w" pola="anyamanHalus" x={-60} y={540} w={500} h={590} o={0.12} ukuran={50} terang />
+      <Dinding id="p44w2" pola="anyamanHalus" x={640} y={550} w={500} h={580} o={0.12} ukuran={50} terang />
+      <rect x={0} y={1130} width={1080} height={800} fill="#1a1008" />
+      <path d="M 500 1130 L 580 1130 L 900 1920 L 180 1920 Z" fill="#9a8466" opacity={0.55} />
+      <Kabur id="p44k" kuat={10}><g opacity={0.65}><path d="M 300 1900 C 420 1500 600 1200 820 860 C 700 1200 560 1500 420 1920 Z" fill={INK} /><path d="M 620 1300 C 760 1150 900 1100 1000 1050 C 900 1160 780 1260 700 1400 Z" fill={INK} /></g></Kabur>
+    </Bingkai>
+  );
+};
+
+/** PL46: Lastri menyimpan lilin putih dan kain terlipat di laci. */
+export const ReplikaPL46: React.FC = () => (
+  <Bingkai judul="PENJAGA LILIN">
+    <Backdrop id="p46" lx={500} ly={600} r={1200} floor={1700} />
+    <Dinding id="p46d" pola="anyaman" h={1700} o={0.3} ukuran={190} />
+    <MejaLaci x={4} y={1700} w={760} h={830} />
+    <rect x={244} y={862} width={200} height={34} rx={4} fill="#ece6da" />
+    {/* Lastri dari kanan atas: badan, lengan meraih laci, ujung selendang putih menjuntai */}
+    <g fill={INK}>
+      <path d="M 640 0 L 1080 0 L 1080 1500 C 980 1300 900 1000 860 760 C 830 600 760 400 700 240 Z" />
+      <path d="M 760 420 C 700 520 620 620 560 700 L 600 740 C 680 660 760 560 820 470 Z" />
+      <path d="M 540 690 l 30 -14 l 40 40 l -12 26 Z" />
+      {[0, 1, 2, 3].map((i) => <path key={i} d={`M ${548 + i * 12} ${700 + i * 4} l ${-14 + i * 2} 46`} stroke={INK} strokeWidth={8} strokeLinecap="round" />)}
+    </g>
+    <path d="M 500 0 L 560 0 L 556 610 L 540 640 L 520 610 L 504 640 L 498 600 Z" fill="#ece6da" />
+  </Bingkai>
+);

@@ -578,3 +578,39 @@ export const Bintik: React.FC<{ id: string; x: number; y: number; w: number; h: 
   const r = acak(n * 7);
   return <g>{Array.from({ length: n }, (_, i) => <circle key={i} cx={x + r() * w} cy={y + r() * h} r={1.2 + r() * 2.2} fill={warna} opacity={0.35 + r() * 0.4} />)}</g>;
 };
+
+// ----------------------------------------------------------------- kelompok 3
+/** Batang lilin putih saja (dipegang / disimpan), tidak menyala. */
+export const BatangLilin: React.FC<{ x: number; y: number; s?: number; rot?: number }> = ({ x, y, s = 1, rot = 0 }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    <rect x={-14} y={-160} width={28} height={160} rx={4} fill="#efe9de" />
+    <rect x={-14} y={-160} width={8} height={160} fill="#ffffff" opacity={0.4} />
+    <line x1={0} y1={-160} x2={1} y2={-172} stroke="#1a0c05" strokeWidth={2.4} />
+  </g>
+);
+
+/** Deretan uang logam (koin) terang di atas meja. */
+export const Koin: React.FC<{ x: number; y: number; n?: number; jarak?: number }> = ({ x, y, n = 5, jarak = 70 }) => (
+  <g>{Array.from({ length: n }, (_, i) => <ellipse key={i} cx={x + i * jarak} cy={y} rx={24} ry={9} fill="#8a6c40" stroke="#c9a768" strokeWidth={2} />)}</g>
+);
+
+/** Rumah kampung sederhana (pelana), jendela gelap ber-kisi. sisi: 'kiri' | 'kanan' untuk arah atap. */
+export const RumahKampung: React.FC<{ x: number; y: number; w: number; h: number; col?: string; jendela?: boolean; atap?: number; jx?: number }> = ({ x, y, w, h, col = INK, jendela = true, atap = 0.45, jx = 0.18 }) => (
+  <g transform={`translate(${x} ${y})`} fill={col}>
+    <path d={`M ${-w * 0.08} ${-h} L ${w * 0.22} ${-h - h * atap} L ${w * 0.78} ${-h - h * atap} L ${w * 1.08} ${-h} Z`} />
+    <rect x={0} y={-h} width={w} height={h} />
+    {jendela && <g><rect x={w * jx} y={-h * 0.8} width={w * 0.2} height={h * 0.32} fill="#0a0503" />
+      <g stroke={col} strokeWidth={5}><line x1={w * (jx + 0.1)} y1={-h * 0.8} x2={w * (jx + 0.1)} y2={-h * 0.48} /><line x1={w * jx} y1={-h * 0.64} x2={w * (jx + 0.2)} y2={-h * 0.64} /></g></g>}
+  </g>
+);
+
+/** Meja kayu berlaci (bufet rendah) dengan bingkai laci bergaris terang. buka = tarikan laci (px). */
+export const MejaLaci: React.FC<{ x: number; y: number; w: number; h: number; buka?: number; col?: string; garis?: string }> = ({ x, y, w, h, buka = 0, col = INK, garis = '#4a3020' }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <rect x={-10} y={-h} width={w + 20} height={22} fill={col} />
+    <rect x={0} y={-h + 22} width={w} height={h - 40} fill={col} />
+    <rect x={10} y={-18} width={20} height={18} fill={col} /><rect x={w - 30} y={-18} width={20} height={18} fill={col} />
+    <g transform={`translate(0 ${buka * 0.2})`}><rect x={30} y={-h + 50} width={w - 60} height={h * 0.42} fill="none" stroke={garis} strokeWidth={3} /></g>
+    <rect x={30} y={-h + 60 + h * 0.42} width={w - 60} height={h * 0.3} fill="none" stroke={garis} strokeWidth={3} />
+  </g>
+);
