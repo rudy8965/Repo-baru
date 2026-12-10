@@ -1,8 +1,8 @@
 import React from 'react';
-import { Backdrop, Bedong, Cam, Figure, Glow, Gunting, INK, Pose, W, H, ease, gait, key, lin, mixPose, poseAt, runKain } from './kit';
-import { Bakul, Baju, BarWindow, Bed, CurtainWindow, Crib, House, LampShelf, Lemari, LeafShadow, Pisang, StrandShadow } from './props';
+import { Backdrop, Bedong, Cam, Figure, Glow, Gunting, INK, Pose, W, H, ease, gait, key, lin, mixPose, poseAt, runKain } from '../../engine/kit';
+import { Bakul, Baju, BarWindow, Bed, CurtainWindow, Crib, House, LampShelf, Lemari, LeafShadow, Pisang, StrandShadow } from '../../engine/props';
 
-export type ShotFn = React.FC<{ t: number; id: string }>;
+import type { Shot, ShotFn } from '../../engine/Cerita';
 
 // ---------------------------------------------------------------- 1. jendela, bayangan daun
 const A: ShotFn = ({ t, id }) => (
@@ -344,7 +344,7 @@ const N: ShotFn = ({ t }) => (
 );
 
 /** daftar shot: [mulai, selesai, komponen] dalam detik */
-export const SHOTS: [number, number, ShotFn][] = [
+export const SHOTS: Shot[] = [
   [0, 4.6, A], [4.6, 9.63, B], [9.63, 14.6, C], [14.6, 23.8, D], [23.8, 28.43, E], [28.43, 36.73, F],
   [36.73, 47.5, G], [47.5, 49.9, Hh], [49.9, 53.1, I], [53.1, 59.3, J], [59.3, 61.97, K], [61.97, 67.0, L],
   [67.0, 75.8, M], [75.8, 78.73, N],

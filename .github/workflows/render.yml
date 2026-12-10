@@ -1,0 +1,39 @@
+name: Render video
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: 'Id komposisi (mis. Tawa3)'
+        required: true
+        default: 'Tawa3'
+      crf:
+        description: 'Kualitas (angka kecil = lebih bagus, 18 disarankan)'
+        required: false
+        default: '18'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Cek kode
+        run: npx tsc
+      - name: Render video
+        run: npx remotion render src/index.ts "${{ inputs.video }}" "out/${{ inputs.video }}.mp4" --crf=${{ inputs.crf }} --timeout=120000 --log=info
+      - name: Render thumbnail
+        run: |
+          if npx remotion compositions src/index.ts --quiet | tr " " "\n" | grep -qx "Thumb${{ inputs.video }}"; then
+            npx remotion still src/index.ts "Thumb${{ inputs.video }}" "out/Thumb${{ inputs.video }}.png"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.video }}
+          path: out/
+          retention-days: 30

@@ -1,12 +1,23 @@
 import React from 'react';
 import { Composition } from 'remotion';
-import { DUR, Tawa3 } from './Video';
-import { FPS, W, H } from './kit';
-import { ThumbTawa3 } from './Thumb';
+import { CeritaVideo } from './engine/Cerita';
+import { FPS, W, H } from './engine/kit';
+import { TW, TH } from './engine/thumb';
+import { CERITA } from './videos';
+import { GaleriTokoh } from './engine/Galeri';
 
+// komponen per cerita (props berisi fungsi tidak boleh lewat defaultProps)
+const VID = Object.fromEntries(CERITA.map((c) => [c.id, () => <CeritaVideo cerita={c} />]));
+
+// Tiap cerita jadi dua komposisi: <id> (video 1080x1920 @60) dan Thumb<id> (1280x720).
 export const Root: React.FC = () => (
   <>
-    <Composition id="Tawa3" component={Tawa3} durationInFrames={Math.round(DUR * FPS)} fps={FPS} width={W} height={H} />
-    <Composition id="ThumbTawa3" component={ThumbTawa3} durationInFrames={1} fps={FPS} width={1280} height={720} />
+    {CERITA.map((c) => (
+      <React.Fragment key={c.id}>
+        <Composition id={c.id} component={VID[c.id]} durationInFrames={Math.round(c.durasi * FPS)} fps={FPS} width={W} height={H} />
+        {c.Thumb && <Composition id={`Thumb${c.id}`} component={c.Thumb} durationInFrames={1} fps={FPS} width={TW} height={TH} />}
+      </React.Fragment>
+    ))}
+    <Composition id="GaleriTokoh" component={GaleriTokoh} durationInFrames={120} fps={FPS} width={W} height={H} />
   </>
 );

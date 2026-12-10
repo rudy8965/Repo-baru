@@ -183,14 +183,47 @@ const smooth = (pts: V[]) => {
   return d + ' Z';
 };
 
+/** Rupa tokoh: bentuk badan, rambut/penutup kepala, pakaian, ukuran. */
+export type Rupa = {
+  badan: 'perempuan' | 'laki';
+  rambut: 'sanggul' | 'terurai' | 'kerudung' | 'kuncir' | 'pendek' | 'peci' | 'caping' | 'botak';
+  bawah: 'kain' | 'sarung' | 'daster' | 'celana';
+  atasan?: 'kebaya' | 'kemeja' | 'kaos';
+  tinggi?: number; // 1 = dewasa; anak ±0.62
+  gemuk?: number; // lebar badan, 1 = biasa
+  bungkuk?: number; // derajat tambahan condong (orang tua)
+};
+
+/** Preset tokoh. Pakai: <Figure kind="nenek" .../> atau kind={{ ...PRESET.sari, rambut: 'terurai' }} */
+export const PRESET = {
+  sari: { badan: 'perempuan', rambut: 'sanggul', bawah: 'kain', atasan: 'kebaya' },
+  bayu: { badan: 'laki', rambut: 'pendek', bawah: 'celana', atasan: 'kemeja' },
+  ibu: { badan: 'perempuan', rambut: 'kerudung', bawah: 'kain', atasan: 'kebaya', gemuk: 1.15, tinggi: 0.97 },
+  gadis: { badan: 'perempuan', rambut: 'terurai', bawah: 'daster', atasan: 'kebaya', gemuk: 0.92 },
+  nenek: { badan: 'perempuan', rambut: 'sanggul', bawah: 'kain', atasan: 'kebaya', tinggi: 0.9, gemuk: 0.95, bungkuk: 14 },
+  kakek: { badan: 'laki', rambut: 'peci', bawah: 'sarung', atasan: 'kemeja', tinggi: 0.93, gemuk: 0.88, bungkuk: 10 },
+  bapak: { badan: 'laki', rambut: 'peci', bawah: 'sarung', atasan: 'kemeja', gemuk: 1.2 },
+  pemuda: { badan: 'laki', rambut: 'pendek', bawah: 'celana', atasan: 'kaos', tinggi: 1.03, gemuk: 0.9 },
+  petani: { badan: 'laki', rambut: 'caping', bawah: 'celana', atasan: 'kaos', gemuk: 1.05 },
+  anakLaki: { badan: 'laki', rambut: 'pendek', bawah: 'celana', atasan: 'kaos', tinggi: 0.62, gemuk: 0.85 },
+  anakPerempuan: { badan: 'perempuan', rambut: 'kuncir', bawah: 'daster', atasan: 'kebaya', tinggi: 0.6, gemuk: 0.85 },
+  kuntilanak: { badan: 'perempuan', rambut: 'terurai', bawah: 'daster', atasan: 'kebaya', tinggi: 1.04, gemuk: 0.9 },
+} satisfies Record<string, Rupa>;
+export type NamaPreset = keyof typeof PRESET;
+
 /**
  * Tokoh siluet. Satuan: tinggi berdiri ±100, (x,y) = titik kaki di lantai, s = piksel per satuan.
- * kind 'sari' = perempuan bersanggul berkain panjang; 'bayu' = laki-laki berkemeja panjang, celana.
+ * kind = nama preset (sari, bayu, ibu, gadis, nenek, kakek, bapak, pemuda, petani, anakLaki, anakPerempuan, kuntilanak) atau Rupa sendiri.
  */
 export const Figure: React.FC<{
-  x: number; y: number; s: number; dir?: 1 | -1; pose: Pose; kind: 'sari' | 'bayu';
+  x: number; y: number; s: number; dir?: 1 | -1; pose: Pose; kind: NamaPreset | Rupa;
   col?: string; hold?: React.ReactNode; holdBack?: React.ReactNode; opacity?: number;
-}> = ({ x, y, s, dir = 1, pose, kind, col = INK, hold, holdBack, opacity = 1 }) => {
+}> = ({ x, y, s: s0, dir = 1, pose: pose0, kind, col = INK, hold, holdBack, opacity = 1 }) => {
+  const R: Rupa = typeof kind === 'string' ? PRESET[kind] : kind;
+  const tg = R.tinggi ?? 1, gm = R.gemuk ?? 1, bk = R.bungkuk ?? 0;
+  const s = s0 * tg;
+  const pose: Pose = bk ? { ...pose0, lean: pose0.lean + bk, head: pose0.head - bk * 0.6 } : pose0;
+  const kepala = tg < 0.8 ? 1 + (1 - tg) * 0.7 : 1; // anak: kepala relatif lebih besar
   const TH = 23, SH = 23, TO = 31, UA = 16, FA = 15;
   const leg = (h: number, k: number) => {
     const knee: V = [Math.sin(rad(h)) * TH, Math.cos(rad(h)) * TH];
@@ -215,44 +248,57 @@ export const Figure: React.FC<{
     return { el, hd };
   };
   const AF = arm(...pose.aF), AB = arm(...pose.aB);
-  const at = (p: V, f: number, n: number): V => [p[0] + up[0] * f + nrm[0] * n, p[1] + up[1] * f + nrm[1] * n];
+  const at = (p: V, f: number, n0: number): V => { const n = n0 * gm; return [p[0] + up[0] * f + nrm[0] * n, p[1] + up[1] * f + nrm[1] * n]; };
 
   const line = (a: V, b: V, w: number, k?: string) => (
     <line key={k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} strokeWidth={w} strokeLinecap="round" />
   );
   const foot = (f: V, k: string) => <path key={k} d={poly([[f[0] - 2.2, f[1] - 2.6], [f[0] + 5.8, f[1] - 0.6], [f[0] + 5.8, f[1] + 1.2], [f[0] - 2.4, f[1] + 1.2]])} />;
-  const w = kind === 'sari';
+  const w = R.badan === 'perempuan';
+  const atasan = R.atasan ?? (w ? 'kebaya' : 'kemeja');
 
   // badan
   const torso = w
     ? smooth([at(P, -1, -7.2), at(P, 9, -6), at(P, 18, -6.2), at(P, 27, -6.8), at(P, 32, -3.4), at(P, 32, 3.6), at(P, 27, 7.4), at(P, 18, 6.4), at(P, 9, 6), at(P, -1, 7)])
-    : smooth([at(P, -13, -8.6), at(P, 4, -6), at(P, 22, -6.6), at(P, 30, -5.6), at(P, 32, 0), at(P, 30, 5.8), at(P, 22, 6.4), at(P, 4, 6.2), at(P, -13, 8.8), at(P, -14.5, 0)]);
+    : atasan === 'kaos'
+      ? smooth([at(P, -3, -7), at(P, 6, -6), at(P, 22, -6.8), at(P, 30, -5.8), at(P, 32, 0), at(P, 30, 6), at(P, 22, 6.6), at(P, 6, 6.2), at(P, -3, 7), at(P, -4, 0)])
+      : smooth([at(P, -13, -8.6), at(P, 4, -6), at(P, 22, -6.6), at(P, 30, -5.6), at(P, 32, 0), at(P, 30, 5.8), at(P, 22, 6.4), at(P, 4, 6.2), at(P, -13, 8.8), at(P, -14.5, 0)]);
 
-  // kain panjang (sari) – menutup kaki sampai mata kaki
-  const skirt = w ? poly(hull([at(P, 1, -6.6), at(P, 1, 6.6), [kF[0] + 4.6, kF[1]], [kF[0] - 4.4, kF[1]], [kB[0] + 4.4, kB[1]], [kB[0] - 4.6, kB[1]],
-    [fF[0] + 4.2, fF[1] - 3.5], [fF[0] - 4.2, fF[1] - 3.5], [fB[0] + 4.2, fB[1] - 3.5], [fB[0] - 4.2, fB[1] - 3.5]])) : '';
+  // bawahan: kain/daster sampai mata kaki, sarung sampai betis, celana = kaki saja
+  const mix = (a: V, b: V, k: number): V => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  const hemF = R.bawah === 'sarung' ? mix(kF, fF, 0.72) : fF, hemB = R.bawah === 'sarung' ? mix(kB, fB, 0.72) : fB;
+  const hw = R.bawah === 'daster' ? 5.6 : 4.2, hip = R.bawah === 'daster' ? 7.4 : 6.6;
+  const rok = R.bawah !== 'celana';
+  const skirt = rok ? poly(hull([at(P, 1, -hip), at(P, 1, hip), [kF[0] + 4.6 * gm, kF[1]], [kF[0] - 4.4 * gm, kF[1]], [kB[0] + 4.4 * gm, kB[1]], [kB[0] - 4.6 * gm, kB[1]],
+    [hemF[0] + hw, hemF[1] - 3.5], [hemF[0] - hw, hemF[1] - 3.5], [hemB[0] + hw, hemB[1] - 3.5], [hemB[0] - hw, hemB[1] - 3.5]])) : '';
 
   const neckA = at(S, -1, 0.6);
   const neckB: V = [C[0] - hUp[0] * 5, C[1] - hUp[1] * 5];
+  const cs = Math.cos(HA), sn = Math.sin(HA);
+  const hp = (f: number, u: number): V => [C[0] + cs * f + hUp[0] * u, C[1] + sn * f + hUp[1] * u]; // titik relatif kepala: f = ke depan, u = ke atas
+  const rambutLaki = smooth([hp(-6.8, 0.5), hp(-4, 6.8), hp(3, 7.6), hp(6.6, 4.2), hp(0, 2)]);
+  const rambut = (() => {
+    switch (R.rambut) {
+      case 'sanggul': return <><circle cx={hp(-1.2, 8.6)[0]} cy={hp(-1.2, 8.6)[1]} r={3.7} /><circle cx={hp(-0.6, 0)[0]} cy={hp(-0.6, 0)[1]} r={6.6} /></>;
+      case 'terurai': {
+        // rambut panjang jatuh di punggung, ujungnya bergerak sedikit mengikuti badan
+        const ujung = at(S, -16, -6.5), tengah = at(S, -4, -7.5);
+        return <><circle cx={hp(-0.6, 0.4)[0]} cy={hp(-0.6, 0.4)[1]} r={7} /><path d={smooth([hp(-6.6, 3), hp(-7.6, -4), tengah, ujung, at(S, -15, -1.5), at(S, -2, -1), hp(-2, -5)])} /></>;
+      }
+      case 'kerudung': return <><circle cx={C[0]} cy={C[1]} r={7.4} /><path d={smooth([hp(-7, 2), hp(0, 8), hp(6.6, 2.6), hp(4.6, -6), at(S, -2, 7.5), at(S, -5, 0), at(S, -2, -7.5)])} /></>;
+      case 'kuncir': return <><circle cx={hp(-0.6, 0)[0]} cy={hp(-0.6, 0)[1]} r={6.6} /><path d={smooth([hp(-5.6, 3.6), hp(-11, 1), hp(-12, -6), hp(-8, -3), hp(-5, 0.5)])} /></>;
+      case 'pendek': return <path d={rambutLaki} />;
+      case 'peci': return <><path d={rambutLaki} /><path d={poly([hp(-6.4, 3.4), hp(6.4, 3.4), hp(5.8, 7.6), hp(-5.8, 7.6)])} /></>;
+      case 'caping': return <path d={poly([hp(-15, 3.4), hp(15, 3.4), hp(0, 12)])} />;
+      default: return null;
+    }
+  })();
   const face = (
-    <g>
+    <g transform={kepala !== 1 ? `translate(${C[0]} ${C[1]}) scale(${kepala}) translate(${-C[0]} ${-C[1]})` : undefined}>
       {/* kepala: tengkorak + dagu sedikit menonjol ke depan */}
       <ellipse cx={C[0]} cy={C[1]} rx={6.4} ry={7} transform={`rotate(${pose.lean + pose.head} ${C[0]} ${C[1]})`} />
       <ellipse cx={C[0] + Math.cos(HA) * 3.2 - hUp[0] * 3.4} cy={C[1] + Math.sin(HA) * 3.2 - hUp[1] * 3.4} rx={3.4} ry={3.2} />
-      {w ? (
-        <>
-          <circle cx={C[0] + hUp[0] * 8.6 - Math.cos(HA) * 1.2} cy={C[1] + hUp[1] * 8.6 - Math.sin(HA) * 1.2} r={3.7} />
-          <circle cx={C[0] - Math.cos(HA) * 0.6} cy={C[1] - Math.sin(HA) * 0.6} r={6.6} />
-        </>
-      ) : (
-        <path d={smooth([
-          [C[0] - Math.cos(HA) * 6.8 + hUp[0] * 0.5, C[1] - Math.sin(HA) * 6.8 + hUp[1] * 0.5],
-          [C[0] - Math.cos(HA) * 4 + hUp[0] * 6.8, C[1] - Math.sin(HA) * 4 + hUp[1] * 6.8],
-          [C[0] + Math.cos(HA) * 3 + hUp[0] * 7.6, C[1] + Math.sin(HA) * 3 + hUp[1] * 7.6],
-          [C[0] + Math.cos(HA) * 6.6 + hUp[0] * 4.2, C[1] + Math.sin(HA) * 6.6 + hUp[1] * 4.2],
-          [C[0] + hUp[0] * 2, C[1] + hUp[1] * 2],
-        ])} />
-      )}
+      {rambut}
     </g>
   );
 
@@ -262,9 +308,9 @@ export const Figure: React.FC<{
       {/* lengan belakang */}
       {line(S, AB.el, 4.8)}{line(AB.el, AB.hd, 4)}<circle cx={AB.hd[0]} cy={AB.hd[1]} r={2.5} stroke="none" />
       {/* kaki */}
-      {line(P, kB, w ? 7 : 8.4)}{line(kB, fB, w ? 5.4 : 6.6)}{foot(fB, 'fb')}
-      {line(P, kF, w ? 7 : 8.4)}{line(kF, fF, w ? 5.4 : 6.6)}{foot(fF, 'ff')}
-      {w && <path d={skirt} stroke="none" />}
+      {line(P, kB, (rok ? 7 : 8.4) * gm)}{line(kB, fB, (rok ? 5.4 : 6.6) * gm)}{foot(fB, 'fb')}
+      {line(P, kF, (rok ? 7 : 8.4) * gm)}{line(kF, fF, (rok ? 5.4 : 6.6) * gm)}{foot(fF, 'ff')}
+      {rok && <path d={skirt} stroke="none" />}
       <path d={torso} stroke="none" />
       {line(neckA, neckB, 4.2)}
       {face}

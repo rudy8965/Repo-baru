@@ -1,5 +1,6 @@
 /** Subtitle: [mulai, selesai, teks (baris dipisah |), pembicara?, redup?] */
-export const SUBS: [number, number, string, string?, number?][] = [
+import type { Sub } from '../../engine/Cerita';
+export const SUBS: Sub[] = [
   [0.2, 4.5, 'Makin jauh tawanya... makin dekat dia.'],
   [5.0, 7.75, 'Sari meraba bawah bantal Laras.'],
   [8.0, 9.75, 'Guntingnya tidak ada.'],

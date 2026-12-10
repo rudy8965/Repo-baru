@@ -1,11 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, delayRender, continueRender } from 'remotion';
 import { FPS, Grain, H, W, lin } from './kit';
-import { SHOTS } from './shots';
-import { SUBS } from './subs';
 
-export const DUR = 78.73;
-export const JUDUL = 'TAWA DARI JAUH · BAGIAN 3';
+/** Satu adegan: fungsi gambar yang menerima waktu lokal t (detik) dan id unik. */
+export type ShotFn = React.FC<{ t: number; id: string }>;
+/** [mulai, selesai, komponen] dalam detik */
+export type Shot = [number, number, ShotFn];
+/** [mulai, selesai, teks (pisah baris dengan |), pembicara?, redup 0..1?] */
+export type Sub = [number, number, string, string?, number?];
+
+export type Cerita = {
+  id: string; // id komposisi Remotion, mis. "Tawa3"
+  judul: string; // judul kecil di atas layar
+  durasi: number; // detik
+  audio: string; // berkas di public/, mis. "tawa3/narasi.m4a"
+  shots: Shot[];
+  subs: Sub[];
+  Thumb?: React.FC; // thumbnail 1280x720
+};
 
 let fontsReady: Promise<void> | null = null;
 const loadFonts = () => {
@@ -25,19 +37,17 @@ export const Fonts: React.FC = () => {
   return null;
 };
 
-const Shot: React.FC<{ i: number }> = ({ i }) => {
-  const f = useCurrentFrame();
-  const t = f / FPS;
-  const [a, b, S] = SHOTS[i];
+const ShotView: React.FC<{ shots: Shot[]; i: number }> = ({ shots, i }) => {
+  const t = useCurrentFrame() / FPS;
+  const [a, b, S] = shots[i];
   const fadeIn = i === 0 ? 1 : lin(t, 0, 0.22, 0, 1);
-  const fadeOut = i === SHOTS.length - 1 ? 1 : lin(t, b - a - 0.12, b - a, 1, 0.6);
+  const fadeOut = i === shots.length - 1 ? 1 : lin(t, b - a - 0.12, b - a, 1, 0.6);
   const id = `s${i}`;
   return (
     <AbsoluteFill style={{ background: '#050201' }}>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ opacity: fadeIn * fadeOut }}>
         <S t={t} id={id} />
         <Grain id={id} />
-        {/* bawah gelap untuk subtitle */}
         <defs>
           <linearGradient id={`${id}-bot`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0.6" stopColor="#030101" stopOpacity="0" />
@@ -51,13 +61,27 @@ const Shot: React.FC<{ i: number }> = ({ i }) => {
   );
 };
 
-const Subtitle: React.FC = () => {
+/** Pecah kalimat panjang jadi maks. 2 baris seimbang (kalau belum dipecah dengan |). */
+export const bagiBaris = (txt: string, maks = 40): string[] => {
+  if (txt.includes('|')) return txt.split('|');
+  if (txt.length <= maks) return [txt];
+  const kata = txt.split(' ');
+  let best = 1, skor = Infinity;
+  for (let i = 1; i < kata.length; i++) {
+    const a = kata.slice(0, i).join(' ').length, b = kata.slice(i).join(' ').length;
+    const s = Math.max(a, b) + (/[,.]$/.test(kata[i - 1]) ? -6 : 0);
+    if (s < skor) { skor = s; best = i; }
+  }
+  return [kata.slice(0, best).join(' '), kata.slice(best).join(' ')];
+};
+
+const Subtitle: React.FC<{ subs: Sub[] }> = ({ subs }) => {
   const t = useCurrentFrame() / FPS;
-  const s = SUBS.find(([a, b]) => t >= a - 0.05 && t <= b + 0.2);
+  const s = subs.find(([a, b]) => t >= a - 0.05 && t <= b + 0.2);
   if (!s) return null;
   const [a, b, txt, who, dim] = s;
   const o = Math.min(lin(t, a - 0.05, a + 0.2, 0, 1), lin(t, b - 0.05, b + 0.2, 1, 0)) * (dim ?? 1);
-  const lines = txt.split('|');
+  const lines = bagiBaris(txt);
   const lh = 63;
   const last = 1458;
   return (
@@ -72,18 +96,19 @@ const Subtitle: React.FC = () => {
   );
 };
 
-export const Tawa3: React.FC = () => (
+/** Video kelir vertikal dari satu Cerita: adegan, judul kecil, subtitle, suara narasi. */
+export const CeritaVideo: React.FC<{ cerita: Cerita }> = ({ cerita }) => (
   <AbsoluteFill style={{ background: '#050201' }}>
     <Fonts />
-    <Audio src={staticFile('narasi.m4a')} />
-    {SHOTS.map(([a, b], i) => (
+    <Audio src={staticFile(cerita.audio)} />
+    {cerita.shots.map(([a, b], i) => (
       <Sequence key={i} from={Math.round(a * FPS)} durationInFrames={Math.round((b - a) * FPS)}>
-        <Shot i={i} />
+        <ShotView shots={cerita.shots} i={i} />
       </Sequence>
     ))}
     <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
-      <text x={540} y={150} textAnchor="middle" fontFamily="Crimson" fontSize={34} letterSpacing={6.5} fill="#a68b69" opacity={0.9}>{JUDUL}</text>
+      <text x={540} y={150} textAnchor="middle" fontFamily="Crimson" fontSize={34} letterSpacing={6.5} fill="#a68b69" opacity={0.9}>{cerita.judul}</text>
     </svg>
-    <Subtitle />
+    <Subtitle subs={cerita.subs} />
   </AbsoluteFill>
 );

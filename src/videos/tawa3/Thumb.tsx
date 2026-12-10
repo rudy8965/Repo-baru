@@ -1,31 +1,11 @@
 import React from 'react';
-import { AbsoluteFill } from 'remotion';
-import { Bedong, Figure, Glow, Grain, INK } from './kit';
-import { CurtainWindow, Crib, LampShelf } from './props';
-import { Fonts } from './Video';
+import { Bedong, Figure, Glow, INK } from '../../engine/kit';
+import { Rim, ThumbKelir, TW, TH } from '../../engine/thumb';
+import { CurtainWindow, Crib, LampShelf } from '../../engine/props';
 
 /** Thumbnail khusus (ilustrasi baru, bukan potongan adegan): Sari menjaga ranjang bayi, bayangan perempuan di tirai. */
-const TW = 1280, TH = 720;
-
-const Rim: React.FC<{ id: string; children: React.ReactNode }> = ({ id, children }) => (
-  <g>
-    <defs>
-      <filter id={id} x="-20%" y="-20%" width="140%" height="140%">
-        <feMorphology in="SourceAlpha" operator="dilate" radius="1.8" result="d" />
-        <feFlood floodColor="#fff6e4" />
-        <feComposite in2="d" operator="in" result="w" />
-        <feGaussianBlur in="w" stdDeviation="2.2" result="wb" />
-        <feMerge><feMergeNode in="wb" /><feMergeNode in="w" /><feMergeNode in="SourceGraphic" /></feMerge>
-      </filter>
-    </defs>
-    <g filter={`url(#${id})`}>{children}</g>
-  </g>
-);
-
 export const ThumbTawa3: React.FC = () => (
-  <AbsoluteFill style={{ background: '#050201' }}>
-    <Fonts />
-    <svg width={TW} height={TH} viewBox={`0 0 ${TW} ${TH}`}>
+  <ThumbKelir baris={['TAWA', 'DARI JAUH']} sub="BAGIAN 3">
       <defs>
         <radialGradient id="tw" cx={820} cy={300} r={760} gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#e9bb70" /><stop offset="0.3" stopColor="#b97a34" /><stop offset="0.65" stopColor="#5e3414" /><stop offset="1" stopColor="#120804" />
@@ -61,13 +41,5 @@ export const ThumbTawa3: React.FC = () => (
         <Figure kind="sari" x={440} y={600} s={4.9} dir={1} pose={{ lean: 4, head: -10, aF: [78, 12], aB: [-6, 12], lF: [5, 3], lB: [-5, 3] }} />
       </Rim>
       <Glow id="tg" x={300} y={360} r={420} o={0.12} c="#000" />
-      {/* judul */}
-      <g fontFamily="SpecialElite" fill="#f4e7cb" style={{ filter: 'drop-shadow(0 3px 8px rgba(0,0,0,0.9))' }}>
-        <text x={70} y={230} fontSize={74} letterSpacing={2}>TAWA</text>
-        <text x={70} y={310} fontSize={74} letterSpacing={2}>DARI JAUH</text>
-        <text x={74} y={372} fontSize={32} letterSpacing={6} fill="#e3a65a">BAGIAN 3</text>
-      </g>
-      <Grain id="tgr" dark={0.5} w={TW} h={TH} />
-    </svg>
-  </AbsoluteFill>
+  </ThumbKelir>
 );

@@ -1,12 +1,15 @@
 {
-  "name": "tawa-dari-jauh",
+  "name": "kelir-studio",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts Tawa3 out/tawa-dari-jauh-3.mp4 --crf=18",
-    "thumb": "remotion still src/index.ts ThumbTawa3 out/thumb-tawa-3.png"
+    "baru": "node scripts/baru.mjs",
+    "waktu": "python3 scripts/waktu.py",
+    "render": "remotion render src/index.ts",
+    "thumb": "remotion still src/index.ts",
+    "cek": "tsc"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",

@@ -1,18 +1,25 @@
-# Tawa Dari Jauh — Bagian 3
+# Kelir Studio (Repo-baru)
 
-Video horor siluet kelir (vertikal 1080x1920, 60 fps, 78,7 detik), dibuat ulang dengan Remotion dari video aslinya.
+Mesin video horor siluet kelir dengan Remotion: vertikal 1080x1920, 60 fps, subtitle 2 baris, thumbnail 1280x720.
+Satu folder per video di `src/videos/`. Panduan lengkap: [docs/CARA-PAKAI.md](docs/CARA-PAKAI.md).
 
-## Isi
-- `src/kit.tsx` — latar amber, butiran, kamera, rig tokoh siluet (Sari, Bayu), bedong, gunting.
-- `src/props.tsx` — jendela bertirai, jendela teralis, lampu minyak, ranjang bayi, dipan, lemari laci, rumah, pisang, bakul, baju.
-- `src/shots.tsx` — 14 shot sesuai urutan video asli.
-- `src/subs.ts` — subtitle dan waktunya.
-- `src/Thumb.tsx` — thumbnail khusus (1280x720, Special Elite, garis tepi putih bercahaya).
-- `public/narasi.m4a` — suara narasi dari video asli.
+## Video
+| Id | Judul |
+|---|---|
+| `Tawa3` | Tawa Dari Jauh · Bagian 3 |
 
-## Render
+## Perintah
 ```
 npm install
-npm run render   # out/tawa-dari-jauh-3.mp4
-npm run thumb    # out/thumb-tawa-3.png
+npm run baru -- <slug> "<JUDUL>" <voice-over> <narasi.txt>   # kerangka video baru
+npm run studio                                               # pratinjau interaktif
+npx remotion render src/index.ts <Id> out/<Id>.mp4 --crf=18   # render lokal
 ```
+Render di GitHub: tab **Actions → Render video**, isi Id komposisi.
+
+## Struktur
+- `src/engine/` — latar, kamera, tokoh (12 preset), properti, subtitle, thumbnail, galeri tokoh.
+- `src/videos/<slug>/` — narasi, storyboard, adegan, subtitle, thumbnail satu video.
+- `public/<slug>/narasi.m4a` — suara.
+- `scripts/` — `baru.mjs` (kerangka), `waktu.py` (waktu subtitle dari suara).
+- `.github/workflows/` — `render.yml`, `waktu.yml`.
