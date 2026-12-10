@@ -1,9 +1,9 @@
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
-import { Backdrop, Bayangan, FPS, Figure, Glow, Grain, INK, POSE, PRESET } from './kit';
+import { Backdrop, Bayangan, FPS, Figure, Glow, Grain, INK, POSE, PRESET, gait } from './kit';
 import { Fonts } from './Cerita';
 import { Angin } from './angin';
-import { Kabur, Bangku, JamDinding, JendelaPapan, MejaPendek, PintuKamar, Dinding, KalengBiskuit, KalengBulat, LampuGantung, Lilin, PintuMalam, RakRadio, TanganHantu, Celeng } from './rumah';
+import { Bintik, JendelaMalam, KabutLantai, KainSelimut, TumpukanKain, Kabur, Bangku, JamDinding, JendelaPapan, MejaPendek, PintuKamar, Dinding, KalengBiskuit, KalengBulat, LampuGantung, Lilin, PintuMalam, RakRadio, TanganHantu, Celeng } from './rumah';
 
 /** Adegan pembanding: dibuat ulang dari frame video referensi untuk memastikan aset sama. */
 const Bingkai: React.FC<{ judul: string; children: React.ReactNode }> = ({ judul, children }) => (
@@ -153,3 +153,95 @@ export const ReplikaPL14: React.FC = () => (
     <Bangku x={647} y={1262} w={480} h={125} />
   </Bingkai>
 );
+
+// ------------------------------------------------------------- kelompok 2: malam biru Penjaga Lilin
+/** PL10: celeng di depan dinding gedek kelabu, jendela papan di kanan atas. */
+export const ReplikaPL10: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="PENJAGA LILIN">
+      <Backdrop id="p10" lx={400} ly={600} r={1300} floor={1235} tone="kelabu" bright={0.55} />
+      <Dinding id="p10d" pola="anyamanHalus" terang h={1235} o={0.18} ukuran={80} />
+      <JendelaPapan x={660} y={120} w={440} h={545} col="#0b0b0b" garis="#2a2826" />
+      <Celeng x={230} y={1520} s={1.8} t={t} jalan={0.2} col="#0e0c0b" />
+    </Bingkai>
+  );
+};
+
+/** PL11: subuh, Parman tidur di bale, jendela malam pegunungan, tumpukan kain hitam. */
+export const ReplikaPL11: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="PENJAGA LILIN">
+      <Backdrop id="p11" lx={460} ly={500} r={1300} floor={1311} tone="kelabu" />
+      <Dinding id="p11d" pola="anyamanHalus" h={1311} o={0.16} ukuran={70} />
+      <JendelaMalam id="p11j" x={264} y={276} w={405} h={384} t={t} sinar={0} bulan={false} tengah={false} />
+      <rect x={864} y={0} width={36} height={1311} fill={INK} />
+      <Bangku x={24} y={1311} w={810} h={200} />
+      <Figure kind="berselubung" x={790} y={1112} s={8.6} dir={-1} rot={90} pose={{ ...POSE.berdiri, head: -4 }} />
+      <TumpukanKain x={630} y={1305} s={1.1} uang={4} />
+    </Bingkai>
+  );
+};
+
+/** PL22: ruang kelabu berkabut, jendela & pintu gelap, sosok kabur di tengah. */
+export const ReplikaPL22: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="PENJAGA LILIN">
+      <Backdrop id="p22" lx={540} ly={300} r={1500} floor={1300} tone="kelabu" bright={0.5} />
+      <rect x={0} y={0} width={1080} height={240} fill="#7d7a76" opacity={0.25} />
+      <rect x={0} y={240} width={1080} height={8} fill="#000" opacity={0.3} />
+      <JendelaPapan x={84} y={591} w={250} h={280} col="#151413" garis="#2e2b28" />
+      <PintuKamar x={618} y={1300} w={405} h={634} col="#161513" garis="#2a2724" kisi={2} />
+      <KabutLantai id="p22k" y={1130} t={t} o={0.55} warna="#b5b9c2" />
+      <Kabur id="p22b" kuat={10}><g opacity={0.8}><Figure kind="berselubung" x={640} y={1420} s={7} pose={POSE.berdiri} col="#0c0c0c" /></g></Kabur>
+    </Bingkai>
+  );
+};
+
+/** PL24: Parman berselubung masuk dari pintu belakang yang terbuka; Lastri duduk menoleh. */
+export const ReplikaPL24: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="PENJAGA LILIN">
+      <Backdrop id="p24" lx={700} ly={500} r={1300} floor={1290} tone="biru" />
+      <Dinding id="p24d" pola="anyamanHalus" terang h={1290} o={0.14} ukuran={80} />
+      <PintuMalam id="p24p" x={12} y={1290} w={600} h={1000} t={t} buka={0.88} tumpah={0.4} />
+      <g opacity={0.92}><Figure kind="berselubung" x={520} y={1420} s={10} dir={1} pose={gait(0.4)} /></g>
+      <Bintik id="p24t" x={430} y={440} w={200} h={850} n={40} />
+      <MejaPendek x={980} y={1290} w={160} h={120} tebal={14} />
+      <Figure kind="lastri" x={860} y={1290} s={7.2} dir={-1} pose={{ ...POSE.timpuh, lean: 4, head: -6 }} />
+      <KabutLantai id="p24k" y={1290} t={t} o={0.3} warna="#7f91ad" />
+    </Bingkai>
+  );
+};
+
+/** PL26: Parman di ambang pintu mengulurkan tangan; Lastri kabur di depan (selendang putih). */
+export const ReplikaPL26: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="PENJAGA LILIN">
+      <Backdrop id="p26" lx={640} ly={500} r={1300} floor={1290} tone="biru" />
+      <Dinding id="p26d" pola="anyamanHalus" terang h={1290} o={0.14} ukuran={80} />
+      <PintuMalam id="p26p" x={-60} y={1290} w={420} h={1030} t={t} buka={0.6} tumpah={0} />
+      <Figure kind="berselubung" x={430} y={1420} s={10.5} dir={1} pose={{ lean: 6, head: 4, aF: [80, 6], aB: [10, 20], lF: [78, 92], lB: [8, 128] }} />
+      <Bintik id="p26t" x={220} y={420} w={260} h={860} n={70} />
+      <Kabur id="p26b" kuat={14}><Figure kind="lastri" x={1060} y={1600} s={16} dir={-1} pose={{ ...POSE.timpuh, head: -4 }} /></Kabur>
+    </Bingkai>
+  );
+};
+
+/** PL32: Lastri berbaring pura-pura tidur, tertutup kain putih. */
+export const ReplikaPL32: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  return (
+    <Bingkai judul="PENJAGA LILIN">
+      <Backdrop id="p32" lx={540} ly={500} r={1300} floor={1300} tone="biru" bright={0.9} />
+      <Dinding id="p32d" pola="anyamanHalus" terang h={1300} o={0.18} ukuran={80} />
+      <rect x={0} y={1080} width={1080} height={220} fill={INK} />
+      <Figure kind={{ ...PRESET.lastri, selendang: false }} x={30} y={1060} s={10} dir={-1} rot={-90} pose={POSE.berdiri} />
+      <KainSelimut x={0} y={1070} w={580} h={140} t={t} />
+    </Bingkai>
+  );
+};

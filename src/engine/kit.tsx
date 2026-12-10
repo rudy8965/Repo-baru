@@ -25,7 +25,7 @@ export const lin = (t: number, a: number, b: number, va: number, vb: number) =>
 /** Latar kelir: dinding amber dengan sumber cahaya hangat, butiran, vinyet, lantai gelap. */
 export const Backdrop: React.FC<{
   id: string; lx: number; ly: number; r?: number; floor: number; bright?: number;
-  tone?: 'amber' | 'dusk' | 'night' | 'flash' | 'bulan';
+  tone?: 'amber' | 'dusk' | 'night' | 'flash' | 'bulan' | 'kelabu' | 'biru';
   lantaiTerang?: number; // 0..1 lantai di dekat lampu ikut terang (agar bayangan lantai terlihat)
 }> = ({ id, lx, ly, r = 900, floor, bright = 1, tone = 'amber', lantaiTerang = 0 }) => {
   const pal = {
@@ -34,6 +34,8 @@ export const Backdrop: React.FC<{
     night: ['#b88444', '#7c4e22', '#3c220e', '#1a0d06', '#0b0503'],
     flash: ['#d7a861', '#a26a2e', '#4e2c12', '#140a05', '#070302'],
     bulan: ['#8ea3bf', '#566d8c', '#2b3a52', '#111a28', '#070b12'],
+    kelabu: ['#bdb6a6', '#8f897c', '#5a564f', '#2a2723', '#100e0c'],
+    biru: ['#4d5d78', '#36445c', '#222c3e', '#121824', '#080b10'],
   }[tone];
   return (
     <g>
@@ -391,9 +393,10 @@ export const Figure: React.FC<{
         );
       })()}
       {R.selubung && (
-        // kain hitam menutup kepala, bahu, sampai lutut
-        <path d={poly(hull([hp(-8, 2), hp(-2, 9), hp(5, 8), hp(8.5, 0), at(S, 2, 8.4), at(S, 2, -8.4), geser([kF[0] + 6, kF[1] + 4], 2), geser([kB[0] - 6, kB[1] + 4], 2), geser(at(P, -6, -10), 1.6), geser(at(P, -6, 10), 1.6)]))} stroke="none" />
+        // kain hitam disampirkan dari kepala: tudung mengikuti bentuk kepala, jatuh di bahu sampai lutut; kaki tetap terlihat
+        <path d={smooth([hp(-8.4, 2.6), hp(-4, 8.6), hp(3, 8.8), hp(7.6, 3), hp(6.4, -4), at(S, 0.5, 8.6), geser(at(P, -12, 9.6), 2.2), geser(at(P, -15, 3), 2.6), geser(at(P, -13, -9.6), 2.4), at(S, -2, -9.2), hp(-8, -4)])} stroke="none" />
       )}
+
       {/* lengan depan */}
       {line(S, AF.el, 5)}{line(AF.el, AF.hd, 4.2)}
       <g transform={`translate(${AF.hd[0]} ${AF.hd[1]}) rotate(${-(pose.aF[0] + pose.aF[1])})`} stroke="none">

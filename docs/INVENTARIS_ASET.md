@@ -20,8 +20,8 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 | Jemuran + rumpun pisang | TDJ00, 02, 05, 07, 23 | ✅ |
 | Pagar bambu runcing | TDJ02, TDJ10 | ✅ |
 | Sawah senja + kelapa | PL04 | 🟡 |
-| Pintu/jendela ke malam biru (gunung, kabut) | PL09, PL11, PL23–28 | 🟡 |
-| Ruang biru berkabut | PL21–22, KS35–39 | 🟡 |
+| Pintu/jendela ke malam biru (gunung, kabut) | PL09, PL11, PL23–28 | 🟡 dibandingkan: PL11, PL24, PL26 |
+| Ruang biru berkabut | PL21–22, KS35–39 | 🟡 dibandingkan: PL22 |
 
 ## Perabot dan benda
 | Aset | Muncul di | Status |
@@ -29,7 +29,7 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 | Lilin di baskom (menyala, miring, padam, asap) | PL00–03, PL13, PL15–20, PL34, PL40–43 | 🟡 dibandingkan: Replika PL00, PL13, PL15 |
 | Meja pendek panjang (tepi bertingkat) | PL00, PL15, PL17–18, PL20, PL40–41 | 🟡 dibandingkan: ReplikaPL15 |
 | Pintu kamar berteralis/bilah | PL08, PL14, PL16, PL19, PL29–30, PL42 | 🟡 dibandingkan: ReplikaPL08, PL14 |
-| Bale/dipan bambu | PL11, PL30–31, PL45 | 🟡 Bangku (PL14) |
+| Bale/dipan bambu | PL11, PL30–31, PL45 | 🟡 Bangku (PL11, PL14) |
 | Lemari pakaian | PL36, KS01–02 | 🟡 |
 | Lemari kaca/rak berlaci | KS03, KS21, KS44 | ❌ |
 | Rak barang warung (toples) | KS09 | ❌ |
@@ -43,7 +43,7 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 | Gelas susu, permen, kelereng | KS19–20, KS32 | 🟡 |
 | Cermin pintu lemari | KS39–41 | 🟡 |
 | Lampu dinding semprong | KS30 | 🟡 |
-| Kain hitam terlipat / uang di laci | PL12, PL46 | ❌ |
+| Kain hitam terlipat / uang di laci | PL11, PL12, PL46 | 🟡 TumpukanKain (PL11) |
 | Ranjang bayi, bedong, dipan, lampu rak, jendela bertirai | TDJ04–21 | ✅ |
 | Bunga kamboja | TDJ09 | 🟡 |
 
@@ -51,7 +51,7 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 | Aset | Muncul di | Status |
 |---|---|---|
 | Lastri berselendang (konde belakang) | PL00–03, PL15, PL17, PL20, PL27, PL34, PL37, PL40 | 🟡 dibandingkan: PL00, PL15, PL08 |
-| Parman (berselubung kain hitam) | PL05–07, PL23–28 | 🟡 |
+| Parman (berselubung kain hitam) | PL05–07, PL23–28 | 🟡 dibandingkan: PL11, PL24, PL26 |
 | Ningsih, Sugeng (berbaring sakit) | KS | 🟡 |
 | Pak Wiryo (peci tinggi, kurus) | KS10, KS25–26, KS35–37 | ❌ |
 | Hantu biru tembus pandang + kabut | KS35–37 | ❌ |
@@ -59,7 +59,7 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 | Mbah (perempuan tua) | TDJ02, TDJ10 | ✅ |
 | Sari, Bayu, Laras | TDJ | ✅ |
 | Bayangan raksasa di dinding | PL01–03, PL06–07, PL15–16, PL40 | 🟡 |
-| Celeng | PL10, PL38 | 🟡 |
+| Celeng | PL10, PL38 | 🟡 dibandingkan: PL10, PL38 |
 | Tangan hantu / tangan mengambil uang | KS00, KS04 | 🟡 |
 | Bayangan kuntilanak di tirai | TDJ19 | ✅ |
 
@@ -73,3 +73,4 @@ Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah diban
 
 ## Kemajuan
 - Kelompok 1 (adegan lilin Penjaga Lilin: PL00, PL13, PL15, PL08, PL14) — dibandingkan, lihat komposisi `ReplikaLilin`, `ReplikaPL13/15/08/14`.
+- Kelompok 2 (malam biru Penjaga Lilin: PL10, PL11, PL22, PL24, PL26, PL32) — dibandingkan; tambah warna kelabu & biru, kain selimut, tumpukan kain, bintik lumpur, tudung kain hitam baru.

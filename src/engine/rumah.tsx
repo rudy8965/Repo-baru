@@ -84,17 +84,17 @@ export const PemandanganMalam: React.FC<{ id: string; w: number; h: number; t: n
 };
 
 /** Jendela kayu bertralis dengan pemandangan malam biru di luar; cahaya bulan jatuh ke dalam (opsional). */
-export const JendelaMalam: React.FC<{ id: string; x: number; y: number; w?: number; h?: number; t: number; sinar?: number; teralis?: number }> = ({ id, x, y, w = 260, h = 300, t, sinar = 0.5, teralis = 0 }) => (
+export const JendelaMalam: React.FC<{ id: string; x: number; y: number; w?: number; h?: number; t: number; sinar?: number; teralis?: number; bulan?: boolean; tengah?: boolean }> = ({ id, x, y, w = 260, h = 300, t, sinar = 0.5, teralis = 0, bulan = true, tengah = true }) => (
   <g transform={`translate(${x} ${y})`}>
     <defs><clipPath id={`${id}-c`}><rect width={w} height={h} /></clipPath>
       <linearGradient id={`${id}-s`} x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stopColor="#b9cbe2" stopOpacity={0.35 * sinar} /><stop offset="1" stopColor="#b9cbe2" stopOpacity={0} /></linearGradient>
     </defs>
     {/* cahaya bulan masuk, miring ke bawah */}
     {sinar > 0 && <path d={`M 0 0 L ${w} 0 L ${w + h * 0.9} ${h * 2.6} L ${h * 0.5} ${h * 2.6} Z`} fill={`url(#${id}-s)`} />}
-    <g clipPath={`url(#${id}-c)`}><PemandanganMalam id={id} w={w} h={h} t={t} /></g>
+    <g clipPath={`url(#${id}-c)`}><PemandanganMalam id={id} w={w} h={h} t={t} bulan={bulan} /></g>
     <g fill={INK}>
       {Array.from({ length: teralis }, (_, i) => <rect key={i} x={(w / (teralis + 1)) * (i + 1) - 4} y={0} width={8} height={h} />)}
-      <rect x={w / 2 - 5} y={0} width={10} height={h} />
+      {tengah && <rect x={w / 2 - 5} y={0} width={10} height={h} />}
       <rect x={-14} y={-14} width={w + 28} height={14} /><rect x={-14} y={h} width={w + 28} height={18} />
       <rect x={-14} y={0} width={14} height={h} /><rect x={w} y={0} width={14} height={h} />
     </g>
@@ -546,3 +546,35 @@ export const Bangku: React.FC<{ x: number; y: number; w: number; h: number; col?
     <rect x={20} y={-h * 0.4} width={w - 40} height={8} />
   </g>
 );
+
+/** Kain putih (selimut) menutup tubuh berbaring: permukaan bergelombang dengan lipatan. */
+export const KainSelimut: React.FC<{ x: number; y: number; w: number; h: number; t?: number; warna?: string }> = ({ x, y, w, h, t = 0, warna = '#e9e3d6' }) => {
+  const n = 5, napas = Math.sin(t * 1.6) * h * 0.03;
+  const atas = Array.from({ length: n + 1 }, (_, i) => `${(w / n) * i} ${-h + Math.sin(i * 1.7) * h * 0.22 - (i > 1 && i < 4 ? napas : 0)}`);
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <path d={`M 0 0 L 0 ${-h * 0.8} Q ${w * 0.02} ${-h} ${w * 0.08} ${-h} L ${atas.slice(1).join(' L ')} L ${w} 0 Z`} fill={warna} />
+      {Array.from({ length: n - 1 }, (_, i) => <path key={i} d={`M ${(w / n) * (i + 1)} ${-h * 0.95} q ${w * 0.02} ${h * 0.4} ${-w * 0.01} ${h * 0.9}`} stroke="#bdb6a8" strokeWidth={3} fill="none" />)}
+    </g>
+  );
+};
+
+/** Tumpukan kain hitam kusut, kadang terselip lembaran uang (PL11). */
+export const TumpukanKain: React.FC<{ x: number; y: number; s?: number; uang?: number; col?: string }> = ({ x, y, s = 1, uang = 3, col = '#120a06' }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M -120 0 C -110 -40 -70 -60 -30 -50 C 0 -80 50 -70 70 -45 C 100 -50 130 -30 125 0 Z" fill={col} />
+    {Array.from({ length: uang }, (_, i) => (
+      <g key={i} transform={`translate(${-60 + i * 45} ${-48 - (i % 2) * 14}) rotate(${-20 + i * 18})`}>
+        <rect x={-28} y={-12} width={56} height={24} fill="#b89b62" />
+        <rect x={-24} y={-8} width={48} height={16} fill="none" stroke="#7a6236" strokeWidth={2} />
+      </g>
+    ))}
+    <path d="M -90 -10 C -60 -30 -20 -24 10 -34 M 20 -20 C 50 -36 80 -30 110 -14" stroke="#2a1a10" strokeWidth={3} fill="none" />
+  </g>
+);
+
+/** Bintik-bintik lumpur/tekstur kasar di atas tokoh (Parman pulang berlumpur). */
+export const Bintik: React.FC<{ id: string; x: number; y: number; w: number; h: number; n?: number; warna?: string }> = ({ x, y, w, h, n = 60, warna = '#8a8f99' }) => {
+  const r = acak(n * 7);
+  return <g>{Array.from({ length: n }, (_, i) => <circle key={i} cx={x + r() * w} cy={y + r() * h} r={1.2 + r() * 2.2} fill={warna} opacity={0.35 + r() * 0.4} />)}</g>;
+};
