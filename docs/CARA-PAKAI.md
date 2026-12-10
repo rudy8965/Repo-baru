@@ -45,3 +45,7 @@ Dibuat mengikuti Penjaga Lilin, Kurang Selembar, Tawa Dari Jauh. Pembanding asli
 - **Benda**: `Lilin` (lilin tinggi di baskom, `padam` → asap, `miring`/`goyang` api), `JamDinding`, `KalengBiskuit` (kaleng kotak berlabel oval berisi uang), `KalengBulat`, `Kelereng`, `Baskom` (riak, `yuyu`), `Yuyu`, `MesinJahit`, `GelasSusu`, `Permen`, `LemariPakaian`, `LampuGantung`, `RakRadio`, `LampuDinding` (semprong), `Cermin`, `RumahLimasan`, `RumahPotong` (rangka atap tampak potong).
 - **Tokoh/makhluk**: preset `lastri` (selendang putih), `berselubung` (kain hitam), `tuyul`; `Celeng` (babi hutan berbulu kasar), `TanganHantu`.
 - **Efek**: `SinarCahaya` (berkas sinar + debu), `KabutLantai`, `LabelWaktu` ("JAM 02.00"), `Kabur` (benda depan kabur).
+
+## Aset jalan hutan & truk (`truk.tsx`)
+Dibuat untuk Penumpang Hujan: `Truk` (samping: sorot lampu, bak kayu, pintu, asap, lampu rem, isi jendela), `TrukBelakang`, `KabinPotong` (kabin tampak potong: bohlam, setir, wiper), `KacaDepan` (pandangan sopir), `Spion`, `PedalRem`, `SetirDekat`, `Hujan`, `kilat`/`Kilat`, `Percikan`, `Genangan`, `JalanHutan`, `TeksKetuk`, `KilasBalik` (sepia).
+Tokoh: preset `jatmiko`; `<Figure wajah="#e4e6e2" senyum={0..1}>` = wajah putih samar (hantu); `kepalaDi(...)` = posisi kepala untuk close-up.

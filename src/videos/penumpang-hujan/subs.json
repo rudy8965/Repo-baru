@@ -1,0 +1,321 @@
+[
+ [
+  0.0,
+  1.74,
+  "Hujan turun deras malam itu."
+ ],
+ [
+  2.42,
+  5.02,
+  "Jalanan hutan sudah sepi|sejak pukul sebelas malam."
+ ],
+ [
+  5.72,
+  8.38,
+  "Hanya ada suara mesin truk tua|milik Pak Jatmiko"
+ ],
+ [
+  8.76,
+  10.96,
+  "yang sesekali batuk|saat melewati tanjakan."
+ ],
+ [
+  11.8,
+  14.24,
+  "Sudah dua puluh tahun|ia bekerja sebagai sopir malam."
+ ],
+ [
+  15.12,
+  19.7,
+  "Ia hafal setiap tikungan, setiap pohon,|bahkan setiap lubang di jalan itu."
+ ],
+ [
+  20.64,
+  23.56,
+  "Tapi malam itu,|ada sesuatu yang berbeda."
+ ],
+ [
+  24.26,
+  27.28,
+  "Di pinggir jalan, seorang anak kecil|berdiri sendirian."
+ ],
+ [
+  27.82,
+  28.92,
+  "Bajunya basah kuyup."
+ ],
+ [
+  29.52,
+  31.3,
+  "Tangannya melambai|meminta tumpangan."
+ ],
+ [
+  32.08,
+  33.16,
+  "Jatmiko menginjak rem."
+ ],
+ [
+  33.84,
+  36.64,
+  "Sendirian saja, Le?|Rumahmu di mana?",
+  "JATMIKO"
+ ],
+ [
+  37.52,
+  38.6,
+  "Anak itu tidak menjawab."
+ ],
+ [
+  39.28,
+  41.14,
+  "Ia hanya menunjuk|ke arah belakang truk."
+ ],
+ [
+  42.04,
+  43.38,
+  "Jatmiko mengerutkan dahi."
+ ],
+ [
+  44.14,
+  46.38,
+  "Naiklah. Bapak antar|sampai kampung.",
+  "JATMIKO"
+ ],
+ [
+  47.16,
+  49.96,
+  "Anak itu masuk ke dalam kabin|dan duduk di kursi penumpang."
+ ],
+ [
+  50.56,
+  52.86,
+  "Sepanjang perjalanan,|anak tersebut diam."
+ ],
+ [
+  53.4,
+  54.84,
+  "Kepalanya terus menunduk."
+ ],
+ [
+  55.64,
+  58.44,
+  "Beberapa menit kemudian,|Jatmiko melirik ke samping."
+ ],
+ [
+  59.22,
+  60.2,
+  "Namamu siapa?",
+  "JATMIKO"
+ ],
+ [
+  61.02,
+  62.12,
+  "Anak itu menjawab pelan."
+ ],
+ [
+  62.84,
+  63.5,
+  "Bagas.",
+  "BAGAS"
+ ],
+ [
+  64.24,
+  65.1,
+  "Rumahmu jauh?",
+  "JATMIKO"
+ ],
+ [
+  65.82,
+  68.68,
+  "Tidak jauh, Pak. Saya tinggal|di dekat pohon besar itu.",
+  "BAGAS"
+ ],
+ [
+  69.38,
+  70.78,
+  "Jatmiko langsung menginjak rem."
+ ],
+ [
+  71.6,
+  72.34,
+  "Pohon besar?"
+ ],
+ [
+  73.04,
+  74.52,
+  "Ia menoleh ke arah anak tersebut."
+ ],
+ [
+  75.32,
+  77.4,
+  "Di depannya hanya ada hutan kosong."
+ ],
+ [
+  77.96,
+  79.84,
+  "Tidak ada rumah, tidak ada kampung."
+ ],
+ [
+  80.64,
+  83.24,
+  "Bagas...|kamu tadi naik dari mana?",
+  "JATMIKO"
+ ],
+ [
+  84.02,
+  86.04,
+  "Anak itu perlahan|mengangkat wajahnya."
+ ],
+ [
+  86.72,
+  87.58,
+  "Bapak lupa?",
+  "BAGAS"
+ ],
+ [
+  88.18,
+  89.3,
+  "Jatmiko menelan ludah."
+ ],
+ [
+  89.84,
+  90.72,
+  "Lupa apa?",
+  "JATMIKO"
+ ],
+ [
+  91.44,
+  92.32,
+  "Anak itu tersenyum."
+ ],
+ [
+  93.02,
+  95.84,
+  "Dua puluh tahun lalu,|Bapak juga berhenti di sini.",
+  "BAGAS"
+ ],
+ [
+  96.56,
+  98.2,
+  "Jantung Jatmiko berdegup kencang."
+ ],
+ [
+  98.96,
+  99.94,
+  "Anak itu melanjutkan."
+ ],
+ [
+  100.66,
+  102.82,
+  "Waktu itu saya minta tolong.",
+  "BAGAS"
+ ],
+ [
+  103.48,
+  105.78,
+  "Tapi Bapak malah meninggalkan saya|di tengah jalan.",
+  "BAGAS"
+ ],
+ [
+  106.46,
+  107.8,
+  "Tangan Jatmiko mulai gemetar."
+ ],
+ [
+  108.42,
+  111.06,
+  "Tiba-tiba terdengar suara ketukan|dari bak belakang truk."
+ ],
+ [
+  111.82,
+  113.18,
+  "TOK... TOK... TOK..."
+ ],
+ [
+  113.56,
+  115.76,
+  "Anak itu menoleh ke belakang."
+ ],
+ [
+  116.06,
+  118.78,
+  "Bapak... teman-teman saya|sudah datang.",
+  "BAGAS"
+ ],
+ [
+  119.5,
+  120.78,
+  "Jatmiko melihat kaca spion."
+ ],
+ [
+  121.56,
+  125.04,
+  "Di belakang truk, puluhan anak kecil|berdiri berjejer di tengah hujan."
+ ],
+ [
+  125.76,
+  127.4,
+  "Semuanya memiliki wajah pucat."
+ ],
+ [
+  128.12,
+  129.9,
+  "Dan semuanya sedang tersenyum."
+ ],
+ [
+  130.68,
+  132.22,
+  "Anak di sebelahnya kemudian berbisik."
+ ],
+ [
+  132.86,
+  134.56,
+  "Sekarang giliran Bapak|yang ikut kami.",
+  "BAGAS"
+ ],
+ [
+  135.34,
+  139.0,
+  "Pagi harinya, warga menemukan truk Jatmiko|terparkir di pinggir hutan."
+ ],
+ [
+  139.58,
+  141.74,
+  "Mesinnya masih menyala."
+ ],
+ [
+  142.44,
+  144.16,
+  "Pintu pengemudi terbuka."
+ ],
+ [
+  145.26,
+  147.28,
+  "Tetapi Jatmiko menghilang."
+ ],
+ [
+  148.16,
+  152.2,
+  "Anehnya, sejak pagi itu, setiap malam|selalu ada suara klakson truk"
+ ],
+ [
+  152.44,
+  155.9,
+  "dari dalam hutan."
+ ],
+ [
+  156.78,
+  158.3,
+  "Dan di kursi penumpangnya..."
+ ],
+ [
+  159.78,
+  163.08,
+  "Selalu terlihat seorang sopir tua|sedang menangis,"
+ ],
+ [
+  163.72,
+  166.7,
+  "memohon agar seseorang|mau mengantarnya pulang."
+ ]
+]

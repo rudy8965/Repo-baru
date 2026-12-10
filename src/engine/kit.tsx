@@ -255,6 +255,7 @@ export const PRESET = {
   tukang: { badan: 'laki', rambut: 'pendek', bawah: 'celana', atasan: 'kaos', gemuk: 0.95 },
   ningsih: { badan: 'perempuan', rambut: 'sanggul', bawah: 'kain', atasan: 'kebaya', gemuk: 0.95 },
   wiryo: { badan: 'laki', rambut: 'peci', bawah: 'sarung', atasan: 'kemeja', gemuk: 0.8, tinggi: 1.05, leher: 1.5, peciTinggi: 3, kepalaBesar: 1.2 },
+  jatmiko: { badan: 'laki', rambut: 'peci', bawah: 'celana', atasan: 'kemeja', gemuk: 1.12, bungkuk: 4 },
   tuyul: { badan: 'laki', rambut: 'botak', bawah: 'celana', atasan: 'kaos', tinggi: 0.52, gemuk: 0.85, kepalaBesar: 1.6, telinga: true },
 } satisfies Record<string, Rupa>;
 export type NamaPreset = keyof typeof PRESET;
@@ -268,7 +269,9 @@ export const Figure: React.FC<{
   col?: string; hold?: React.ReactNode; holdBack?: React.ReactNode; opacity?: number;
   rot?: number; // putar seluruh tokoh di titik kaki (mis. 90 = rebah)
   siluet?: boolean; // semua bagian satu warna (untuk bayangan di dinding), selendang tidak putih
-}> = ({ x, y, s: s0, dir = 1, pose: pose0, kind, col = INK, hold, holdBack, opacity = 1, rot = 0, siluet = false }) => {
+  wajah?: string; // warna wajah pucat (hantu); kosong = siluet biasa
+  senyum?: number; // 0..1 senyum tipis pada wajah pucat
+}> = ({ x, y, s: s0, dir = 1, pose: pose0, kind, col = INK, hold, holdBack, opacity = 1, rot = 0, siluet = false, wajah, senyum = 0 }) => {
   const R: Rupa = typeof kind === 'string' ? PRESET[kind] : kind;
   const tg = R.tinggi ?? 1, gm = R.gemuk ?? 1, bk = R.bungkuk ?? 0;
   const s = s0 * tg;
@@ -277,6 +280,7 @@ export const Figure: React.FC<{
   const ang = useAngin();
   const tNow = useCurrentFrame() / FPS;
   const wAngin = ang.ada && ang.kuat > 0 ? (tiup(tNow - 0.1, x, ang.kuat, ang.arah, 3.3) + getar(tNow, x, ang.kuat, 5) * 0.25) * dir : 0; // satuan lokal, + = arah hadap
+  const fid = `wj${React.useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const kepala = R.kepalaBesar ?? (tg < 0.8 ? 1 + (1 - tg) * 0.7 : 1); // anak: kepala relatif lebih besar
   const TH = 23, SH = 23, TO = 31, UA = 16, FA = 15;
   const leg = (h: number, k: number) => {
@@ -367,6 +371,17 @@ export const Figure: React.FC<{
       <ellipse cx={C[0]} cy={C[1]} rx={6.4} ry={7} transform={`rotate(${pose.lean + pose.head} ${C[0]} ${C[1]})`} />
       <ellipse cx={C[0] + Math.cos(HA) * 3.2 - hUp[0] * 3.4} cy={C[1] + Math.sin(HA) * 3.2 - hUp[1] * 3.4} rx={3.4} ry={3.2} />
       {rambut}
+      {wajah && (
+        // wajah pucat samar: oval putih kebiruan di sisi depan kepala, mata cekung gelap, senyum tipis; tepi dikaburkan
+        <g stroke="none" filter={`url(#${fid})`}>
+          <defs><filter id={fid} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation={0.55} /></filter></defs>
+          <ellipse cx={hp(1.4, -0.4)[0]} cy={hp(1.4, -0.4)[1]} rx={6.6} ry={7.6} transform={`rotate(${pose.lean + pose.head} ${hp(1.4, -0.4)[0]} ${hp(1.4, -0.4)[1]})`} fill={wajah} opacity={0.12} />
+          <ellipse cx={hp(1.8, -0.6)[0]} cy={hp(1.8, -0.6)[1]} rx={4.6} ry={6} transform={`rotate(${pose.lean + pose.head} ${hp(1.8, -0.6)[0]} ${hp(1.8, -0.6)[1]})`} fill={wajah} opacity={0.55} />
+          <ellipse cx={hp(3.6, 1.4)[0]} cy={hp(3.6, 1.4)[1]} rx={0.8} ry={1.1} fill={col} opacity={0.5} />
+          <ellipse cx={hp(0.6, 1.4)[0]} cy={hp(0.6, 1.4)[1]} rx={0.65} ry={0.9} fill={col} opacity={0.4} />
+          {senyum > 0 && <path d={`M ${hp(0.4, -2.6)[0]} ${hp(0.4, -2.6)[1]} Q ${hp(2.6, -2.6 - senyum * 1.6)[0]} ${hp(2.6, -2.6 - senyum * 1.6)[1]} ${hp(5, -2.2)[0]} ${hp(5, -2.2)[1]}`} stroke={col} strokeWidth={0.45} fill="none" opacity={senyum * 0.7} />}
+        </g>
+      )}
       {R.telinga && <path d={`M ${hp(-1, 1)[0]} ${hp(-1, 1)[1]} L ${hp(-9.5, 6.5)[0]} ${hp(-9.5, 6.5)[1]} L ${hp(-3.5, -2.5)[0]} ${hp(-3.5, -2.5)[1]} Z`} />}
     </g>
   );
@@ -481,4 +496,19 @@ export const Bayangan: React.FC<{
       {children}
     </g>
   );
+};
+
+/** Titik tengah kepala tokoh di layar (sama dengan perhitungan <Figure>), untuk close-up kamera. */
+export const kepalaDi = (x: number, y: number, s0: number, pose0: Pose, kind: NamaPreset | Rupa, dir: 1 | -1 = 1): [number, number] => {
+  const R: Rupa = typeof kind === 'string' ? PRESET[kind] : kind;
+  const tg = R.tinggi ?? 1, bk = R.bungkuk ?? 0, s = s0 * tg;
+  const pose: Pose = bk ? { ...pose0, lean: pose0.lean + bk, head: pose0.head - bk * 0.6 } : pose0;
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const leg = (h: number, k: number) => Math.cos(rad(h)) * 23 + Math.cos(rad(h - k)) * 23;
+  const hipH = Math.max(leg(...pose.lF), leg(...pose.lB)) + 2.5;
+  const L = rad(pose.lean), HA = rad(pose.lean + pose.head);
+  const S: [number, number] = [Math.sin(L) * 31, -hipH - Math.cos(L) * 31];
+  const LH = 10.5 + (R.leher ?? 0);
+  const C: [number, number] = [S[0] + Math.sin(HA) * LH + Math.cos(HA) * 1.2, S[1] - Math.cos(HA) * LH + Math.sin(HA) * 1.2];
+  return [x + C[0] * s * dir, y + C[1] * s];
 };
