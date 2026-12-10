@@ -6,7 +6,7 @@ import { TW, TH } from './engine/thumb';
 import { CERITA } from './videos';
 import { GaleriTokoh } from './engine/Galeri';
 import { GaleriGerak, UjiBayangan } from './engine/GaleriGerak';
-import { UjiDesa, UjiHutan, UjiMakam, UjiSawah } from './engine/GaleriLatar';
+import { UjiAngin, UjiDesa, UjiHutan, UjiMakam, UjiPisang, UjiSawah } from './engine/GaleriLatar';
 
 // komponen per cerita (props berisi fungsi tidak boleh lewat defaultProps)
 const VID = Object.fromEntries(CERITA.map((c) => [c.id, () => <CeritaVideo cerita={c} />]));
@@ -23,8 +23,8 @@ export const Root: React.FC = () => (
     <Composition id="GaleriTokoh" component={GaleriTokoh} durationInFrames={120} fps={FPS} width={W} height={H} />
     <Composition id="GaleriGerak" component={GaleriGerak} durationInFrames={120} fps={FPS} width={W} height={H} />
     <Composition id="UjiBayangan" component={UjiBayangan} durationInFrames={360} fps={FPS} width={W} height={H} />
-    {([['LatarDesa', UjiDesa], ['LatarHutan', UjiHutan], ['LatarMakam', UjiMakam], ['LatarSawah', UjiSawah]] as const).map(([id, C]) => (
-      <Composition key={id} id={id} component={C} durationInFrames={360} fps={FPS} width={W} height={H} />
+    {([['LatarDesa', UjiDesa], ['LatarHutan', UjiHutan], ['LatarMakam', UjiMakam], ['LatarSawah', UjiSawah], ['UjiPisang', UjiPisang], ['UjiAngin', UjiAngin]] as const).map(([id, C]) => (
+      <Composition key={id} id={id} component={C} durationInFrames={id === 'UjiAngin' ? 720 : 360} fps={FPS} width={W} height={H} />
     ))}
   </>
 );

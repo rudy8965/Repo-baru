@@ -1,5 +1,8 @@
 import React from 'react';
 import { Glow, H, INK, W } from './kit';
+import { getar, tiup, useAngin } from './angin';
+export { Angin, KEKUATAN_ANGIN, getar, tiup, useAngin } from './angin';
+export type { SuasanaAngin } from './angin';
 
 /**
  * Latar luar berlapis dengan paralaks.
@@ -76,13 +79,15 @@ export const Gunung: React.FC<{ y: number; tinggi?: number; col: string; seed?: 
 };
 
 /** Barisan pucuk pohon (hutan jauh/tengah). */
-export const BarisPohon: React.FC<{ y: number; tinggi?: number; col: string; seed?: number; rapat?: number }> = ({ y, tinggi = 160, col, seed = 5, rapat = 70 }) => {
+export const BarisPohon: React.FC<{ y: number; tinggi?: number; col: string; seed?: number; rapat?: number; t?: number }> = ({ y, tinggi = 160, col, seed = 5, rapat = 70, t }) => {
   const r = acak(seed);
+  const { kuat, arah } = useAngin();
   const el: React.ReactNode[] = [];
   for (let x = -1400; x <= W + 1400; x += rapat * (0.6 + r() * 0.8)) {
     const h = tinggi * (0.55 + r() * 0.6), w = h * (0.35 + r() * 0.25);
-    el.push(<ellipse key={`a${x}`} cx={x} cy={y - h * 0.62} rx={w} ry={h * 0.48} />);
-    el.push(<ellipse key={`b${x}`} cx={x + w * 0.5} cy={y - h * 0.45} rx={w * 0.8} ry={h * 0.36} />);
+    const g = t === undefined ? 0 : tiup(t, x, kuat * 0.5, arah, x * 0.01) * h * 0.03; // pucuk jauh bergoyang pelan
+    el.push(<ellipse key={`a${x}`} cx={x + g} cy={y - h * 0.62} rx={w} ry={h * 0.48} />);
+    el.push(<ellipse key={`b${x}`} cx={x + w * 0.5 + g * 0.7} cy={y - h * 0.45} rx={w * 0.8} ry={h * 0.36} />);
     if (r() > 0.6) el.push(<path key={`c${x}`} d={`M ${x - 4} ${y} L ${x - 3} ${y - h * 0.4} L ${x + 3} ${y - h * 0.4} L ${x + 4} ${y} Z`} />);
   }
   return <g fill={col}><rect x={-1400} y={y - 4} width={W + 2800} height={H} />{el}</g>;
@@ -91,21 +96,26 @@ export const BarisPohon: React.FC<{ y: number; tinggi?: number; col: string; see
 /** Pohon beringin besar dengan akar gantung yang bergoyang. */
 export const Beringin: React.FC<{ x: number; y: number; s?: number; t: number; col?: string }> = ({ x, y, s = 1, t, col = INK }) => {
   const r = acak(11);
+  const { kuat, arah } = useAngin();
+  const A = tiup(t, x, kuat, arah); // batang besar hampir diam, tajuk dan akar gantung yang bergerak
+  const tajuk = (i: number) => tiup(t, x, kuat, arah, i * 0.6) * (8 + i * 0.4);
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} fill={col} stroke={col}>
       <path d="M -60 0 C -50 -120 -40 -260 -30 -360 L 30 -360 C 40 -260 60 -120 80 0 Z" stroke="none" />
       <path d="M -60 0 C -90 -10 -130 -4 -160 4 M 80 0 C 110 -8 150 0 190 6" strokeWidth={18} fill="none" />
       {[[-20, -330, -240, -470], [10, -340, 230, -480], [0, -350, -40, -560], [5, -350, 120, -560]].map(([a, b, c, d], i) => (
-        <path key={i} d={`M ${a} ${b} Q ${(a + c) / 2} ${b - 80} ${c} ${d}`} strokeWidth={22 - i * 3} fill="none" strokeLinecap="round" />
+        <path key={i} d={`M ${a} ${b} Q ${(a + c) / 2 + A * 3} ${b - 80} ${c + A * 7} ${d}`} strokeWidth={22 - i * 3} fill="none" strokeLinecap="round" />
       ))}
       {Array.from({ length: 16 }, (_, i) => {
         const cx = -330 + r() * 660, cy = -470 - r() * 200, rx = 90 + r() * 90;
-        return <ellipse key={i} cx={cx} cy={cy} rx={rx} ry={rx * 0.62} stroke="none" />;
+        const g = tajuk(i) * (0.6 + (470 - cy) / -400);
+        return <ellipse key={i} cx={cx + g} cy={cy + Math.abs(g) * 0.1} rx={rx} ry={rx * 0.62} stroke="none" />;
       })}
       {Array.from({ length: 22 }, (_, i) => {
         const ax = -300 + i * 28 + r() * 10, ay = -400 - r() * 60, len = 120 + r() * 230;
-        const sw = Math.sin(t * 0.9 + i) * 8;
-        return <path key={`r${i}`} d={`M ${ax} ${ay} Q ${ax + sw} ${ay + len * 0.5} ${ax + sw * 1.6} ${ay + len}`} strokeWidth={2.4} fill="none" opacity={0.9} />;
+        // akar gantung: ujung paling banyak berayun, sedikit terlambat dari pangkal
+        const sw = tiup(t - 0.25, x + ax, kuat, arah, i) * (6 + len * 0.06);
+        return <path key={`r${i}`} d={`M ${ax} ${ay} Q ${ax + sw * 0.35} ${ay + len * 0.5} ${ax + sw} ${ay + len}`} strokeWidth={2.4} fill="none" opacity={0.9} />;
       })}
     </g>
   );
@@ -113,14 +123,19 @@ export const Beringin: React.FC<{ x: number; y: number; s?: number; t: number; c
 
 /** Pohon kelapa. */
 export const Kelapa: React.FC<{ x: number; y: number; s?: number; t: number; col?: string; lengkung?: number }> = ({ x, y, s = 1, t, col = INK, lengkung = 60 }) => {
-  const sw = Math.sin(t * 1.1 + x) * 5;
+  const { kuat, arah } = useAngin();
+  const A = tiup(t, x, kuat, arah);
+  const top: Pt = [lengkung * 0.6 + 6 + A * 16, -522 + Math.abs(A) * 3]; // pucuk batang melentur
+  const c1 = lengkung + A * 6;
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} fill={col} stroke={col}>
-      <path d={`M -10 0 Q ${lengkung} -260 ${lengkung * 0.6} -520 L ${lengkung * 0.6 + 12} -520 Q ${lengkung + 14} -260 10 0 Z`} stroke="none" />
-      <g transform={`translate(${lengkung * 0.6 + 6} -522)`}>
-        {[-160, -125, -90, -55, -20, 15, 50, 160, 195].map((a, i) => (
-          <path key={i} transform={`rotate(${a + sw})`} d="M 0 0 Q 70 -30 150 10 Q 70 -14 0 6 Z" stroke="none" />
-        ))}
+      <path d={`M -10 0 Q ${c1} -260 ${top[0] - 6} ${top[1] + 2} L ${top[0] + 6} ${top[1] + 2} Q ${c1 + 14} -260 10 0 Z`} stroke="none" />
+      <g transform={`translate(${top[0]} ${top[1]}) rotate(${A * 3})`}>
+        {[-160, -125, -90, -55, -20, 15, 50, 160, 195].map((a, i) => {
+          // pelepah mengikuti arah angin, makin terdorong kalau searah angin, ujungnya bergetar
+          const ikut = tiup(t - 0.15, x, kuat, arah, i * 0.8) * 9 + getar(t, x, kuat, i) * 2.5;
+          return <path key={i} transform={`rotate(${a + ikut})`} d={`M 0 0 Q 70 ${-30 + ikut} 150 ${10 + ikut * 1.5} Q 70 ${-14 + ikut} 0 6 Z`} stroke="none" />;
+        })}
         <circle r={12} stroke="none" />
       </g>
     </g>
@@ -130,16 +145,21 @@ export const Kelapa: React.FC<{ x: number; y: number; s?: number; t: number; col
 /** Rumpun bambu. */
 export const Bambu: React.FC<{ x: number; y: number; s?: number; t: number; col?: string; seed?: number }> = ({ x, y, s = 1, t, col = INK, seed = 2 }) => {
   const r = acak(seed);
+  const { kuat, arah } = useAngin();
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} stroke={col} fill={col}>
       {Array.from({ length: 9 }, (_, i) => {
-        const bx = -60 + i * 15 + r() * 8, top = -500 - r() * 260, lean = (i - 4) * 22 + Math.sin(t * 0.8 + i) * 10;
+        const bx = -60 + i * 15 + r() * 8, top = -500 - r() * 260;
+        // batang bambu lentur: makin tinggi makin jauh melengkung, tiap batang sedikit beda fase
+        const w = tiup(t, x + bx, kuat, arah, i * 0.45) * (-top) * 0.09;
+        const lean = (i - 4) * 22 + w;
         return (
           <g key={i}>
-            <path d={`M ${bx} 0 Q ${bx + lean * 0.3} ${top * 0.5} ${bx + lean} ${top}`} strokeWidth={6} fill="none" />
+            <path d={`M ${bx} 0 Q ${bx + lean * 0.25} ${top * 0.5} ${bx + lean} ${top}`} strokeWidth={6} fill="none" />
             {Array.from({ length: 6 }, (_, j) => {
               const f = 0.45 + j * 0.1, px = bx + lean * f * f, py = top * f;
-              return <path key={j} d={`M ${px} ${py} q ${(j % 2 ? 1 : -1) * 40} 4 ${(j % 2 ? 1 : -1) * 70} 26 q ${(j % 2 ? -1 : 1) * 30} -18 ${(j % 2 ? -1 : 1) * 70} -26 Z`} stroke="none" />;
+              const sd = j % 2 ? 1 : -1, g = getar(t, x + bx, kuat, i * 6 + j) * 8 + w * 0.15;
+              return <path key={j} d={`M ${px} ${py} q ${sd * 40 + g * 0.5} ${4 + g * 0.2} ${sd * 70 + g} ${26 + g * 0.3} q ${-sd * 30} -18 ${-sd * 70 - g} -26 Z`} stroke="none" />;
             })}
           </g>
         );
@@ -202,19 +222,26 @@ export const Nisan: React.FC<{ x: number; y: number; s?: number; jenis?: number;
 /** Pohon kamboja (meranggas) dengan bunga putih kecil. */
 export const Kamboja: React.FC<{ x: number; y: number; s?: number; t: number; col?: string; bunga?: number }> = ({ x, y, s = 1, t, col = INK, bunga = 1 }) => {
   const r = acak(21);
+  const { kuat, arah } = useAngin();
+  const A = tiup(t, x, kuat, arah);
+  // cabang kaku: ujung bergeser sebanding tinggi kuadrat (lentur), pangkal diam
+  const bend = (px: number, py: number): Pt => [px + A * 10 * (py / -440) ** 2, py];
   const cab: [number, number, number, number, number][] = [[0, 0, -10, -180, 26], [-10, -180, -120, -300, 16], [-10, -180, 60, -320, 16], [-120, -300, -200, -360, 10], [-120, -300, -90, -420, 10], [60, -320, 150, -380, 10], [60, -320, 30, -440, 10]];
   const ujung = cab.slice(3).map((c) => [c[2], c[3]]);
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <g stroke={col} strokeLinecap="round" fill="none">
-        {cab.map(([a, b, c, d, w], i) => <path key={i} d={`M ${a} ${b} Q ${(a + c) / 2 + 20} ${(b + d) / 2} ${c} ${d}`} strokeWidth={w} />)}
+        {cab.map(([a, b, c, d, w], i) => { const p0 = bend(a, b), p1 = bend(c, d); return <path key={i} d={`M ${p0[0]} ${p0[1]} Q ${(p0[0] + p1[0]) / 2 + 20} ${(p0[1] + p1[1]) / 2} ${p1[0]} ${p1[1]}`} strokeWidth={w} />; })}
       </g>
-      {ujung.map(([ux, uy], i) => (
-        <g key={i} transform={`translate(${ux} ${uy}) rotate(${Math.sin(t + i) * 4})`}>
-          {Array.from({ length: 6 }, (_, j) => <ellipse key={j} cx={Math.cos(j) * 30} cy={Math.sin(j) * 14 - 8} rx={24} ry={8} transform={`rotate(${j * 60} ${Math.cos(j) * 30} ${Math.sin(j) * 14 - 8})`} fill={col} />)}
-          {Array.from({ length: 4 }, (_, j) => <circle key={`b${j}`} cx={(r() - 0.5) * 50} cy={(r() - 0.5) * 30 - 10} r={4} fill="#f4ead6" opacity={0.85 * bunga} />)}
-        </g>
-      ))}
+      {ujung.map(([ux, uy], i) => {
+        const [bx, by] = bend(ux, uy);
+        return (
+          <g key={i} transform={`translate(${bx} ${by}) rotate(${A * 5 + getar(t, x + ux, kuat, i) * 5})`}>
+            {Array.from({ length: 6 }, (_, j) => <ellipse key={j} cx={Math.cos(j) * 30} cy={Math.sin(j) * 14 - 8} rx={24} ry={8} transform={`rotate(${j * 60 + getar(t, x, kuat, i * 6 + j) * 6} ${Math.cos(j) * 30} ${Math.sin(j) * 14 - 8})`} fill={col} />)}
+            {Array.from({ length: 4 }, (_, j) => <circle key={`b${j}`} cx={(r() - 0.5) * 50} cy={(r() - 0.5) * 30 - 10} r={4} fill="#f4ead6" opacity={0.85 * bunga} />)}
+          </g>
+        );
+      })}
     </g>
   );
 };
@@ -285,12 +312,15 @@ export const JalanTanah: React.FC<{ y0: number; y1: number; cx?: number; col?: s
 /** Semak dan ilalang paling depan (bergoyang). */
 export const Semak: React.FC<{ x: number; y: number; s?: number; t: number; col?: string; seed?: number; lebar?: number }> = ({ x, y, s = 1, t, col = INK, seed = 9, lebar = 360 }) => {
   const r = acak(seed);
+  const { kuat, arah } = useAngin();
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} fill={col}>
       {Array.from({ length: 7 }, (_, i) => <ellipse key={i} cx={-lebar / 2 + r() * lebar} cy={-20 - r() * 30} rx={50 + r() * 50} ry={34 + r() * 30} />)}
       {Array.from({ length: 26 }, (_, i) => {
-        const bx = -lebar / 2 + r() * lebar, h = 90 + r() * 150, sw = Math.sin(t * 1.4 + i * 0.7) * 12;
-        return <path key={`g${i}`} d={`M ${bx - 4} 0 Q ${bx + sw * 0.5} ${-h * 0.5} ${bx + sw} ${-h} Q ${bx + sw * 0.5 + 2} ${-h * 0.5} ${bx + 4} 0 Z`} />;
+        const bx = -lebar / 2 + r() * lebar, h = 90 + r() * 150;
+        // ilalang ringan: melengkung jauh saat hembusan, ujung bergetar
+        const sw = tiup(t, x + bx * s, kuat, arah, i * 0.3) * h * 0.16 + getar(t, x + bx, kuat, i) * 4;
+        return <path key={`g${i}`} d={`M ${bx - 4} 0 Q ${bx + sw * 0.4} ${-h * 0.5} ${bx + sw} ${-h + Math.abs(sw) * 0.25} Q ${bx + sw * 0.4 + 2} ${-h * 0.5} ${bx + 4} 0 Z`} />;
       })}
     </g>
   );
@@ -327,7 +357,7 @@ export const LatarDesa: React.FC<LP> = ({ id, t, pan = 0, suasana = 'malam' }) =
   <g>
     <Langit id={id} suasana={suasana} bulan={suasana === 'malam' ? { x: 780 - pan * 0.02, y: 330 } : undefined} bintang={suasana === 'malam'} />
     <Lapis k={0.08} pan={pan}><Gunung y={1000} tinggi={240} col={warnaJarak(suasana, 0.92)} seed={4} /></Lapis>
-    <Lapis k={0.2} pan={pan}><BarisPohon y={1080} tinggi={170} col={warnaJarak(suasana, 0.75)} seed={8} /></Lapis>
+    <Lapis k={0.2} pan={pan}><BarisPohon y={1080} tinggi={170} col={warnaJarak(suasana, 0.75)} seed={8} t={t} /></Lapis>
     <Kabut id={`${id}-k1`} y={1060} t={t} o={suasana === 'malam' ? 0.12 : 0.2} />
     <Lapis k={0.45} pan={pan}>
       <g>
@@ -351,9 +381,9 @@ export const LatarDesa: React.FC<LP> = ({ id, t, pan = 0, suasana = 'malam' }) =
 export const LatarHutan: React.FC<LP> = ({ id, t, pan = 0, suasana = 'malam' }) => (
   <g>
     <Langit id={id} suasana={suasana} bulan={{ x: 300 - pan * 0.02, y: 380, r: 40 }} />
-    <Lapis k={0.1} pan={pan}><BarisPohon y={1000} tinggi={260} col={warnaJarak(suasana, 0.9)} seed={2} rapat={60} /></Lapis>
+    <Lapis k={0.1} pan={pan}><BarisPohon y={1000} tinggi={260} col={warnaJarak(suasana, 0.9)} seed={2} rapat={60} t={t} /></Lapis>
     <Kabut id={`${id}-k1`} y={980} t={t} o={0.22} tebal={160} />
-    <Lapis k={0.3} pan={pan}><BarisPohon y={1100} tinggi={420} col={warnaJarak(suasana, 0.65)} seed={12} rapat={110} /></Lapis>
+    <Lapis k={0.3} pan={pan}><BarisPohon y={1100} tinggi={420} col={warnaJarak(suasana, 0.65)} seed={12} rapat={110} t={t} /></Lapis>
     <Lapis k={0.6} pan={pan}>
       <Beringin x={-80} y={1200} s={0.9} t={t} col={warnaJarak(suasana, 0.3)} />
       <Bambu x={760} y={1200} s={1} t={t} col={warnaJarak(suasana, 0.3)} />
@@ -366,7 +396,7 @@ export const LatarHutan: React.FC<LP> = ({ id, t, pan = 0, suasana = 'malam' }) 
 export const LatarMakam: React.FC<LP> = ({ id, t, pan = 0, suasana = 'malam' }) => (
   <g>
     <Langit id={id} suasana={suasana} bulan={{ x: 820 - pan * 0.02, y: 300, r: 52 }} bintang />
-    <Lapis k={0.12} pan={pan}><BarisPohon y={1060} tinggi={200} col={warnaJarak(suasana, 0.85)} seed={31} /></Lapis>
+    <Lapis k={0.12} pan={pan}><BarisPohon y={1060} tinggi={200} col={warnaJarak(suasana, 0.85)} seed={31} t={t} /></Lapis>
     <Lapis k={0.35} pan={pan}>
       <Langgar id={`${id}-lg`} x={-60} y={1130} s={0.55} col={warnaJarak(suasana, 0.6)} nyala={0.8} />
       {Array.from({ length: 10 }, (_, i) => <Nisan key={i} x={200 + i * 90} y={1140} s={0.5} jenis={i} col={warnaJarak(suasana, 0.6)} miring={(i % 3 - 1) * 4} />)}
@@ -387,7 +417,7 @@ export const LatarSawah: React.FC<LP> = ({ id, t, pan = 0, suasana = 'senja' }) 
     <Langit id={id} suasana={suasana} cakrawala={1000} bulan={suasana === 'malam' ? { x: 700, y: 360 } : undefined} />
     {suasana !== 'malam' && <Glow id={`${id}-mh`} x={540 - pan * 0.02} y={980} r={520} o={0.45} c="#ffcf85" />}
     <Lapis k={0.06} pan={pan}><Gunung y={1000} tinggi={300} col={warnaJarak(suasana, 0.9)} seed={9} /></Lapis>
-    <Lapis k={0.15} pan={pan}><BarisPohon y={1010} tinggi={90} col={warnaJarak(suasana, 0.8)} seed={14} rapat={50} /></Lapis>
+    <Lapis k={0.15} pan={pan}><BarisPohon y={1010} tinggi={90} col={warnaJarak(suasana, 0.8)} seed={14} rapat={50} t={t} /></Lapis>
     <Sawah y0={1008} y1={TANAH} suasana={suasana} t={t} />
     <Lapis k={0.45} pan={pan}>
       <Gubuk x={760} y={1110} s={0.55} col={warnaJarak(suasana, 0.55)} />
@@ -404,4 +434,135 @@ export const LatarDepan: React.FC<{ t: number; pan?: number; kiri?: boolean; kan
     {kiri && <Semak x={40} y={TANAH + 70} s={1.2} t={t} seed={3} />}
     {kanan && <Semak x={1080} y={TANAH + 80} s={1.35} t={t} seed={6} />}
   </Lapis>
+);
+
+// ----------------------------------------------------------------- pohon pisang
+type Pt = [number, number];
+const qb = (p0: Pt, p1: Pt, p2: Pt, u: number): Pt => [
+  (1 - u) * (1 - u) * p0[0] + 2 * (1 - u) * u * p1[0] + u * u * p2[0],
+  (1 - u) * (1 - u) * p0[1] + 2 * (1 - u) * u * p1[1] + u * u * p2[1],
+];
+
+/**
+ * Satu daun pisang: tangkai naik, helai memanjang melengkung, sobekan miring searah urat daun.
+ * sudut: arah tangkai (derajat, 0 = tegak, + ke kanan). panjang = tangkai + helai.
+ */
+const DaunPisang: React.FC<{ sudut: number; panjang: number; lebar: number; seed: number; layu?: number; sw: number }> = ({ sudut, panjang, lebar, seed, layu = 0, sw }) => {
+  const r = acak(seed);
+  const a = ((sudut + sw) * Math.PI) / 180;
+  const dx = Math.sin(a), dy = -Math.cos(a);
+  const tk = panjang * 0.22; // tangkai
+  const b0: Pt = [dx * tk, dy * tk];
+  const L = panjang - tk;
+  // tulang daun: lanjut searah tangkai, ujung melengkung turun (lebih turun kalau miring/layu)
+  const lengkung = 0.35 + Math.abs(dx) * 0.5 + layu * 0.6;
+  const b1: Pt = [b0[0] + dx * L * 0.6, b0[1] + dy * L * 0.6];
+  const b2: Pt = [b0[0] + dx * L * (0.95 - lengkung * 0.25), b0[1] + dy * L * 0.55 + L * lengkung];
+  const mid = (u: number) => qb(b0, b1, b2, u);
+  const tan = (u: number): Pt => { const p = mid(Math.min(1, u + 0.01)), q = mid(Math.max(0, u - 0.01)); const l = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; return [(p[0] - q[0]) / l, (p[1] - q[1]) / l]; };
+  const lw = (u: number) => lebar * Math.pow(Math.sin(Math.PI * Math.min(1, 0.06 + u * 0.97)), 0.55) * (1 - layu * 0.45);
+  const tepi = (u: number, side: number): Pt => {
+    const m = mid(u), t = tan(u), n: Pt = [-t[1] * side, t[0] * side];
+    const w = lw(u), slant = w * 0.45; // urat miring ke arah ujung
+    const jatuh = n[1] > 0 ? w * 0.25 : 0; // sisi bawah sedikit terkulai
+    return [m[0] + n[0] * w + t[0] * slant, m[1] + n[1] * w + t[1] * slant + jatuh];
+  };
+  const parts: React.ReactNode[] = [];
+  for (const side of [1, -1]) {
+    // titik sobek acak di sepanjang helai
+    const n = 5 + Math.floor(r() * 5 + layu * 4);
+    const cuts = [0, ...Array.from({ length: n }, () => 0.08 + r() * 0.86).sort(), 1];
+    for (let c = 0; c < cuts.length - 1; c++) {
+      const u0 = cuts[c] + (c ? 0.011 : 0), u1 = cuts[c + 1] - 0.011;
+      if (u1 - u0 < 0.02) continue;
+      if (r() < layu * 0.25) continue; // sobekan yang sudah hilang
+      const pts: Pt[] = [mid(u0)];
+      for (let k = 0; k <= 6; k++) pts.push(tepi(u0 + ((u1 - u0) * k) / 6, side));
+      pts.push(mid(u1));
+      parts.push(<path key={`${side}${c}`} d={'M' + pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L') + ' Z'} />);
+    }
+  }
+  return (
+    <g>
+      <path d={`M 0 0 L ${b0[0]} ${b0[1]} Q ${b1[0]} ${b1[1]} ${b2[0]} ${b2[1]}`} strokeWidth={4} fill="none" strokeLinecap="round" />
+      {parts}
+    </g>
+  );
+};
+
+/**
+ * Pohon pisang detail: batang semu bersisik pelepah, daun lebar sobek-sobek yang bergoyang,
+ * daun kering (klaras) menggantung, pucuk muda menggulung, tandan buah dengan jantung pisang.
+ */
+export const PohonPisang: React.FC<{
+  x: number; y: number; s?: number; t: number; col?: string; seed?: number;
+  tinggi?: number; tandan?: boolean; kering?: number; angin?: number;
+}> = ({ x, y, s = 1, t, col = INK, seed = 1, tinggi = 300, tandan = false, kering = 2, angin = 1 }) => {
+  const r = acak(seed * 97);
+  const ang = useAngin();
+  const kuat = ang.kuat * angin;
+  const A = tiup(t, x, kuat, ang.arah, seed);
+  // batang semu melentur: pucuk bergeser, tajuk ikut miring
+  const top: Pt = [Math.sin(seed) * 10 + A * tinggi * 0.045, -tinggi + Math.abs(A) * tinggi * 0.004];
+  // tiap daun ikut angin dengan sedikit terlambat + bergetar; daun searah angin terdorong lebih jauh
+  const sw = (i: number) => A * 5 + tiup(t - 0.2, x, kuat, ang.arah, seed + i * 0.9) * 6 + getar(t, x, kuat, seed * 7 + i) * 2.2;
+  const daun = Array.from({ length: 7 }, (_, i) => ({
+    sudut: [-62, -40, -20, 2, 22, 44, 66][i] + (r() - 0.5) * 10,
+    panjang: tinggi * (0.85 + r() * 0.25),
+    lebar: tinggi * (0.085 + r() * 0.025),
+    seed: seed * 13 + i,
+    layu: i === 0 || i === 6 ? 0.4 + r() * 0.3 : r() * 0.2,
+  }));
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} fill={col} stroke={col}>
+      {/* batang semu + tepi pelepah */}
+      <path d={`M -19 0 C -18 ${-tinggi * 0.4} ${-14 + top[0] * 0.5} ${-tinggi * 0.8} ${top[0] - 11} ${top[1]} L ${top[0] + 11} ${top[1]} C ${14 + top[0] * 0.5} ${-tinggi * 0.8} 18 ${-tinggi * 0.4} 19 0 Z`} stroke="none" />
+      {Array.from({ length: 5 }, (_, i) => {
+        const f = 0.15 + i * 0.16, yy = -tinggi * f, bx = top[0] * f * f;
+        return <path key={i} d={`M ${-17 + i + bx} ${yy} q -7 -18 -2 -40`} strokeWidth={3} fill="none" />;
+      })}
+      {/* daun kering menggantung */}
+      {Array.from({ length: kering }, (_, i) => {
+        const side = i % 2 ? 1 : -1, yy = -tinggi * (0.72 + i * 0.06), len = tinggi * (0.45 + r() * 0.2);
+        const sk = tiup(t - 0.35, x, kuat, ang.arah, seed + i * 2.1) * len * 0.12 + top[0] * 0.6; // daun kering berayun terlambat
+        return (
+          <path key={`k${i}`} d={`M ${side * 10} ${yy} Q ${side * 34 + sk} ${yy + len * 0.3} ${side * 22 + sk * 2} ${yy + len} L ${side * 8 + sk * 2} ${yy + len * 0.95} Q ${side * 18 + sk} ${yy + len * 0.4} ${side * 4} ${yy + 10} Z`} stroke="none" />
+        );
+      })}
+      <g transform={`translate(${top[0]} ${top[1]}) rotate(${A * 2.5})`}>
+        {daun.map((d, i) => <DaunPisang key={i} {...d} sw={sw(i)} />)}
+        {/* pucuk muda menggulung */}
+        <path d={`M -5 0 Q ${-6 + sw(8) * 0.5} ${-tinggi * 0.25} ${sw(8)} ${-tinggi * 0.42} Q ${6 + sw(8) * 0.5} ${-tinggi * 0.25} 5 0 Z`} stroke="none" />
+        {/* tandan + jantung pisang */}
+        {tandan && (
+          <g transform={`rotate(${sw(3) * 0.4})`}>
+            <path d={`M 4 4 Q ${tinggi * 0.22} ${-tinggi * 0.05} ${tinggi * 0.2} ${tinggi * 0.3}`} strokeWidth={6} fill="none" />
+            {Array.from({ length: 5 }, (_, i) => {
+              const [hx, hy] = qb([4, 4], [tinggi * 0.22, -tinggi * 0.05], [tinggi * 0.2, tinggi * 0.3], 0.35 + i * 0.12);
+              return (
+                <g key={i} transform={`translate(${hx} ${hy})`}>
+                  {Array.from({ length: 5 }, (_, j) => (
+                    <path key={j} transform={`rotate(${-50 + j * 22})`} d="M -3 0 C 4 -6 10 -18 9 -32 C 14 -20 10 -6 4 2 Z" stroke="none" />
+                  ))}
+                </g>
+              );
+            })}
+            <path d={`M ${tinggi * 0.2 - 9} ${tinggi * 0.3} C ${tinggi * 0.2 - 14} ${tinggi * 0.36} ${tinggi * 0.2 - 4} ${tinggi * 0.43} ${tinggi * 0.2} ${tinggi * 0.46} C ${tinggi * 0.2 + 4} ${tinggi * 0.43} ${tinggi * 0.2 + 14} ${tinggi * 0.36} ${tinggi * 0.2 + 9} ${tinggi * 0.3} Z`} stroke="none" />
+          </g>
+        )}
+      </g>
+    </g>
+  );
+};
+
+/** Rumpun pisang: beberapa pohon berbeda tinggi + anakan kecil. */
+export const RumpunPisang: React.FC<{ x: number; y: number; s?: number; t: number; col?: string; seed?: number; tandan?: boolean }> = ({ x, y, s = 1, t, col = INK, seed = 1, tandan = true }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <PohonPisang x={-120} y={0} t={t} col={col} seed={seed + 1} tinggi={250} kering={1} />
+    <PohonPisang x={110} y={0} t={t} col={col} seed={seed + 2} tinggi={280} kering={2} />
+    <PohonPisang x={0} y={0} t={t} col={col} seed={seed} tinggi={340} tandan={tandan} kering={3} />
+    <PohonPisang x={-40} y={0} t={t} col={col} seed={seed + 3} tinggi={120} kering={0} />
+    <PohonPisang x={60} y={0} t={t} col={col} seed={seed + 4} tinggi={90} kering={0} />
+    <ellipse cx={0} cy={0} rx={190} ry={14} fill={col} />
+  </g>
 );

@@ -1,5 +1,6 @@
 import React from 'react';
 import { interpolate, Easing, useCurrentFrame } from 'remotion';
+import { getar, tiup, useAngin } from './angin';
 
 export const W = 1080;
 export const H = 1920;
@@ -253,6 +254,10 @@ export const Figure: React.FC<{
   const tg = R.tinggi ?? 1, gm = R.gemuk ?? 1, bk = R.bungkuk ?? 0;
   const s = s0 * tg;
   const pose: Pose = bk ? { ...pose0, lean: pose0.lean + bk, head: pose0.head - bk * 0.6 } : pose0;
+  // angin pada rambut & kain (hanya di adegan yang dibungkus <Angin>; tanpa itu tokoh tidak terpengaruh)
+  const ang = useAngin();
+  const tNow = useCurrentFrame() / FPS;
+  const wAngin = ang.ada && ang.kuat > 0 ? (tiup(tNow - 0.1, x, ang.kuat, ang.arah, 3.3) + getar(tNow, x, ang.kuat, 5) * 0.25) * dir : 0; // satuan lokal, + = arah hadap
   const kepala = tg < 0.8 ? 1 + (1 - tg) * 0.7 : 1; // anak: kepala relatif lebih besar
   const TH = 23, SH = 23, TO = 31, UA = 16, FA = 15;
   const leg = (h: number, k: number) => {
@@ -284,6 +289,7 @@ export const Figure: React.FC<{
     <line key={k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} strokeWidth={w} strokeLinecap="round" />
   );
   const foot = (f: V, k: string) => <path key={k} d={poly([[f[0] - 2.2, f[1] - 2.6], [f[0] + 5.8, f[1] - 0.6], [f[0] + 5.8, f[1] + 1.2], [f[0] - 2.4, f[1] + 1.2]])} />;
+  const geser = (p: V, k: number): V => (wAngin ? [p[0] + wAngin * k, p[1]] : p);
   const w = R.badan === 'perempuan';
   const atasan = R.atasan ?? (w ? 'kebaya' : 'kemeja');
 
@@ -292,14 +298,17 @@ export const Figure: React.FC<{
     ? smooth([at(P, -1, -7.2), at(P, 9, -6), at(P, 18, -6.2), at(P, 27, -6.8), at(P, 32, -3.4), at(P, 32, 3.6), at(P, 27, 7.4), at(P, 18, 6.4), at(P, 9, 6), at(P, -1, 7)])
     : atasan === 'kaos'
       ? smooth([at(P, -3, -7), at(P, 6, -6), at(P, 22, -6.8), at(P, 30, -5.8), at(P, 32, 0), at(P, 30, 6), at(P, 22, 6.6), at(P, 6, 6.2), at(P, -3, 7), at(P, -4, 0)])
-      : smooth([at(P, -13, -8.6), at(P, 4, -6), at(P, 22, -6.6), at(P, 30, -5.6), at(P, 32, 0), at(P, 30, 5.8), at(P, 22, 6.4), at(P, 4, 6.2), at(P, -13, 8.8), at(P, -14.5, 0)]);
+      : smooth([geser(at(P, -13, -8.6), 1.3), at(P, 4, -6), at(P, 22, -6.6), at(P, 30, -5.6), at(P, 32, 0), at(P, 30, 5.8), at(P, 22, 6.4), at(P, 4, 6.2), geser(at(P, -13, 8.8), 1.3), geser(at(P, -14.5, 0), 1.3)]);
 
   // bawahan: kain/daster sampai mata kaki, sarung sampai betis, celana = kaki saja
   const mix = (a: V, b: V, k: number): V => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-  const hemF = R.bawah === 'sarung' ? mix(kF, fF, 0.72) : fF, hemB = R.bawah === 'sarung' ? mix(kB, fB, 0.72) : fB;
+  const hemF0 = R.bawah === 'sarung' ? mix(kF, fF, 0.72) : fF, hemB0 = R.bawah === 'sarung' ? mix(kB, fB, 0.72) : fB;
+  const kainGerak = R.bawah === 'daster' ? 6 : R.bawah === 'kain' ? 3.8 : 3;
+  const hemF: V = [hemF0[0] + wAngin * kainGerak, hemF0[1]], hemB: V = [hemB0[0] + wAngin * kainGerak, hemB0[1]];
+  const kFk: V = [kF[0] + wAngin * kainGerak * 0.45, kF[1]], kBk: V = [kB[0] + wAngin * kainGerak * 0.45, kB[1]];
   const hw = R.bawah === 'daster' ? 5.6 : 4.2, hip = R.bawah === 'daster' ? 7.4 : 6.6;
   const rok = R.bawah !== 'celana';
-  const skirt = rok ? poly(hull([at(P, 1, -hip), at(P, 1, hip), [kF[0] + 4.6 * gm, kF[1]], [kF[0] - 4.4 * gm, kF[1]], [kB[0] + 4.4 * gm, kB[1]], [kB[0] - 4.6 * gm, kB[1]],
+  const skirt = rok ? poly(hull([at(P, 1, -hip), at(P, 1, hip), [kFk[0] + 4.6 * gm, kFk[1]], [kFk[0] - 4.4 * gm, kFk[1]], [kBk[0] + 4.4 * gm, kBk[1]], [kBk[0] - 4.6 * gm, kBk[1]],
     [hemF[0] + hw, hemF[1] - 3.5], [hemF[0] - hw, hemF[1] - 3.5], [hemB[0] + hw, hemB[1] - 3.5], [hemB[0] - hw, hemB[1] - 3.5]])) : '';
 
   const neckA = at(S, -1, 0.6);
@@ -312,11 +321,18 @@ export const Figure: React.FC<{
       case 'sanggul': return <><circle cx={hp(-1.2, 8.6)[0]} cy={hp(-1.2, 8.6)[1]} r={3.7} /><circle cx={hp(-0.6, 0)[0]} cy={hp(-0.6, 0)[1]} r={6.6} /></>;
       case 'terurai': {
         // rambut panjang jatuh di punggung, ujungnya bergerak sedikit mengikuti badan
-        const ujung = at(S, -16, -6.5), tengah = at(S, -4, -7.5);
-        return <><circle cx={hp(-0.6, 0.4)[0]} cy={hp(-0.6, 0.4)[1]} r={7} /><path d={smooth([hp(-6.6, 3), hp(-7.6, -4), tengah, ujung, at(S, -15, -1.5), at(S, -2, -1), hp(-2, -5)])} /></>;
+        // ujung rambut paling banyak tertiup, sedikit terangkat saat angin kencang
+        const ujung = geser(at(S, -16, -6.5), 12), tengah = geser(at(S, -4, -7.5), 5);
+        if (wAngin) { ujung[1] -= Math.abs(wAngin) * 5; tengah[1] -= Math.abs(wAngin) * 1.5; }
+        const helai = Math.abs(wAngin) > 0.25 ? [0, 1, 2].map((k) => {
+          const a0 = at(S, -6 - k * 4, -6.5), e: V = [ujung[0] + wAngin * (5 + k * 3), ujung[1] - 2 + k * 3 - Math.abs(wAngin) * 2];
+          const ombak = Math.sin(tNow * 6.5 + k * 1.7) * 3;
+          return <path key={k} d={`M ${a0[0]} ${a0[1]} C ${a0[0] + (e[0] - a0[0]) * 0.35} ${a0[1] - 3 + ombak} ${a0[0] + (e[0] - a0[0]) * 0.7} ${e[1] + 3 - ombak} ${e[0]} ${e[1] + ombak * 0.6}`} strokeWidth={1.1} fill="none" />;
+        }) : null;
+        return <><circle cx={hp(-0.6, 0.4)[0]} cy={hp(-0.6, 0.4)[1]} r={7} /><path d={smooth([hp(-6.6, 3), hp(-7.6, -4), tengah, ujung, geser(at(S, -15, -1.5), 6), at(S, -2, -1), hp(-2, -5)])} />{helai}</>;
       }
-      case 'kerudung': return <><circle cx={C[0]} cy={C[1]} r={7.4} /><path d={smooth([hp(-7, 2), hp(0, 8), hp(6.6, 2.6), hp(4.6, -6), at(S, -2, 7.5), at(S, -5, 0), at(S, -2, -7.5)])} /></>;
-      case 'kuncir': return <><circle cx={hp(-0.6, 0)[0]} cy={hp(-0.6, 0)[1]} r={6.6} /><path d={smooth([hp(-5.6, 3.6), hp(-11, 1), hp(-12, -6), hp(-8, -3), hp(-5, 0.5)])} /></>;
+      case 'kerudung': return <><circle cx={C[0]} cy={C[1]} r={7.4} /><path d={smooth([hp(-7, 2), hp(0, 8), hp(6.6, 2.6), hp(4.6, -6), geser(at(S, -2, 7.5), 3), geser(at(S, -5, 0), 4), geser(at(S, -2, -7.5), 3)])} /></>;
+      case 'kuncir': return <><circle cx={hp(-0.6, 0)[0]} cy={hp(-0.6, 0)[1]} r={6.6} /><path d={smooth([hp(-5.6, 3.6), geser(hp(-11, 1), 1.5), geser(hp(-12, -6), 3), geser(hp(-8, -3), 2.2), hp(-5, 0.5)])} /></>;
       case 'pendek': return <path d={rambutLaki} />;
       case 'peci': return <><path d={rambutLaki} /><path d={poly([hp(-6.4, 3.4), hp(6.4, 3.4), hp(5.8, 7.6), hp(-5.8, 7.6)])} /></>;
       case 'caping': return <path d={poly([hp(-15, 3.4), hp(15, 3.4), hp(0, 12)])} />;

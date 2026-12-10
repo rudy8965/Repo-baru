@@ -54,8 +54,9 @@ if (audio && naskah) {
 
 // storyboard per kalimat
 const sb = [`# ${judul} — storyboard`, '', 'Isi kolom sebelum menggambar. Daftar periksa tiap shot: satu sumber cahaya hangat yang terlihat, satu objek utama yang detail,', 'tokoh di dunia berlapis (latar, tengah, depan), framing berbeda dari shot sebelumnya, adegan sesuai kalimat.', '',
-  '| # | Waktu | Narasi | Yang terlihat | Kamera / gerak |', '|---|---|---|---|---|',
-  ...subs.map((s, i) => `| ${i + 1} | ${s[0].toFixed(1)}–${s[1].toFixed(1)} | ${s[3] ? s[3] + ': ' : ''}${s[2].replace(/\|/g, ' ')} |  |  |`)];
+  'Kolom Angin: diam (dalam ruangan), tenang (narasi santai, bawaan), sedang, mencekam (suasana tegang), kencang (narasi menyebut angin kencang).', '',
+  '| # | Waktu | Narasi | Yang terlihat | Kamera / gerak | Angin |', '|---|---|---|---|---|---|',
+  ...subs.map((s, i) => `| ${i + 1} | ${s[0].toFixed(1)}–${s[1].toFixed(1)} | ${s[3] ? s[3] + ': ' : ''}${s[2].replace(/\|/g, ' ')} |  |  | tenang |`)];
 fs.writeFileSync(path.join(dir, 'storyboard.md'), sb.join('\n') + '\n');
 
 // adegan awal: satu per kalimat, batasnya di tengah jeda antarkalimat
@@ -64,17 +65,20 @@ const shotRows = bounds.slice(0, -1).map((a, i) => `  [${a}, ${bounds[i + 1]}, A
 fs.writeFileSync(path.join(dir, 'shots.tsx'), `import React from 'react';
 import { Backdrop, Cam, Figure, POSE, gait, key } from '../../engine/kit';
 import { LampShelf } from '../../engine/props';
+import { Angin } from '../../engine/angin';
 import type { Shot, ShotFn } from '../../engine/Cerita';
 
 // Adegan awal (sementara). Ganti tiap baris SHOTS dengan adegan sesuai storyboard.md.
+// Bungkus tiap adegan dengan <Angin suasana=...> sesuai kolom Angin di storyboard
+// (diam = dalam ruangan, tenang = narasi santai, sedang, mencekam, kencang = narasi menyebut angin kencang).
 const Awal: ShotFn = ({ t, id }) => (
-  <>
+  <Angin suasana="tenang">
     <Backdrop id={id} lx={540} ly={560} r={950} floor={1200} />
     <Cam z={key(t, [[0, 1], [6, 1.05]])} cx={540} cy={900}>
       <LampShelf id={\`\${id}-lp\`} x={540} y={600} t={t} />
       <Figure kind="sari" x={300 + t * 40} y={1200} s={5.4} pose={gait(t * 5)} />
     </Cam>
-  </>
+  </Angin>
 );
 void POSE;
 

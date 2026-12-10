@@ -29,7 +29,11 @@ Narasi (teks) + voice over. Latar, tokoh, gerak, dan kamera dirancang dari isi n
 - **Properti** (`props.tsx`): jendela bertirai, jendela teralis, lampu minyak gantung dan teplok (api berkedip), pintu (bisa dibuka, cahaya tumpah), kursi, meja,
   ranjang bayi, dipan, lemari laci, rumah, pohon pisang, bakul, baju, bayangan daun.
 - **Latar luar** (`luar.tsx`): langit (senja/malam/subuh, bulan, bintang), gunung, barisan pohon, beringin, kelapa, bambu, rumah jauh, tiang listrik + kabel,
-  pagar bambu, nisan, kamboja, sumur, langgar, gubuk, sawah, jalan tanah, semak/ilalang depan, kabut.
+  pagar bambu, pohon pisang (`PohonPisang`: daun sobek bergoyang, daun kering, tandan + jantung) dan `RumpunPisang`, nisan, kamboja, sumur, langgar, gubuk, sawah, jalan tanah, semak/ilalang depan, kabut.
+  Angin: pohon, daun, akar gantung, ilalang, rambut dan kain tokoh melentur kena angin. Pilih per adegan dari isi narasi:
+  `<Angin suasana="diam|tenang|sedang|mencekam|kencang">` — narasi santai = tenang (daun pelan, tanpa hembusan);
+  sedang/mencekam/kencang hanya kalau narasi menyebut angin kencang atau suasananya tegang; dalam ruangan = diam.
+  Tanpa `<Angin>` pohon bergoyang tenang dan rambut/kain diam. Contoh perbandingan: `UjiAngin`.
   Paralaks: `<Lapis k={0..1+} pan={geser}>`. Latar siap pakai: `LatarDesa`, `LatarHutan`, `LatarMakam`, `LatarSawah` (+ `LatarDepan` sesudah tokoh).
 - **Aturan**: kalau narasi butuh aset yang belum ada, buat aset baru di `src/engine/` (bukan di folder video) supaya bisa dipakai lagi.
 - **Kamera dan latar**: `Cam` (zoom/geser), `Backdrop` (amber, dusk, night, flash), `Glow`, `key(t, ...)` animasi berkunci.
