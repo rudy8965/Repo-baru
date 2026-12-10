@@ -131,7 +131,7 @@ export const PintuMalam: React.FC<{ id: string; x: number; y: number; w?: number
 
 // ----------------------------------------------------------------- benda
 /** Lilin putih tinggi di baskom/mangkuk lebar (seperti Penjaga Lilin). padam = detik api mulai padam (lalu asap naik). miring = api condong (-1..1). */
-export const Lilin: React.FC<{ id: string; x: number; y: number; s?: number; t: number; padam?: number; tinggi?: number; goyang?: number; miring?: number }> = ({ id, x, y, s = 1, t, padam, tinggi = 230, goyang = 0, miring = 0.6 }) => {
+export const Lilin: React.FC<{ id: string; x: number; y: number; s?: number; t: number; padam?: number; tinggi?: number; goyang?: number; miring?: number; api?: number }> = ({ id, x, y, s = 1, t, padam, tinggi = 230, goyang = 0, miring = 0.6, api = 1.45 }) => {
   const k = padam === undefined ? 1 : Math.max(0, 1 - (t - padam) / 0.7);
   const n = Math.sin(t * 19) * 0.5 + Math.sin(t * 31 + 1) * 0.3 + Math.sin(t * 7) * 0.2;
   const lean = (miring * 28 + n * 4 + goyang * Math.sin(t * 4.3) * 16) * k;
@@ -146,9 +146,10 @@ export const Lilin: React.FC<{ id: string; x: number; y: number; s?: number; t: 
       <rect x={-16} y={top} width={7} height={tinggi} fill="#ffffff" opacity={0.35} />
       <line x1={0} y1={top} x2={2} y2={top - 12} stroke="#1a0c05" strokeWidth={2.2} />
       {k > 0 && (
-        <g transform={`translate(1 ${top - 8}) rotate(${lean}) scale(${k * 1.45})`}>
-          <path d="M 0 2 C -9 -4 -9 -18 0 -42 C 9 -18 9 -4 0 2 Z" fill="#f5a63c" />
-          <path d="M 0 0 C -5 -5 -5 -14 0 -28 C 5 -14 5 -5 0 0 Z" fill="#ffe7a8" />
+        <g transform={`translate(1 ${top - 8}) rotate(${lean}) scale(${k * api})`}>
+          <ellipse cx={0} cy={-18} rx={18} ry={28} fill="#fff1c8" opacity={0.3} />
+          <path d="M 0 2 C -9 -4 -9 -18 0 -42 C 9 -18 9 -4 0 2 Z" fill="#f29a38" />
+          <path d="M 0 1 C -8 -4 -8 -14 -1 -30 C 8 -14 8 -4 0 1 Z" fill="#fff6dc" />
           <ellipse cx={0} cy={-2} rx={2.4} ry={3} fill="#5a74b0" opacity={0.7} />
         </g>
       )}
@@ -501,3 +502,47 @@ export const Kabur: React.FC<{ id: string; kuat?: number; children: React.ReactN
 );
 
 void H; void getar;
+
+// ----------------------------------------------------------------- perabot Penjaga Lilin
+/** Meja pendek panjang: papan tebal, list bawah, kaki di kedua ujung (Penjaga Lilin). */
+export const MejaPendek: React.FC<{ x: number; y: number; w: number; h: number; tebal?: number; col?: string }> = ({ x, y, w, h, tebal = 40, col = INK }) => (
+  <g transform={`translate(${x} ${y})`} fill={col}>
+    <rect x={0} y={-h} width={w} height={tebal} />
+    <rect x={14} y={-h + tebal} width={w - 28} height={tebal * 0.45} />
+    <rect x={18} y={-h + tebal} width={tebal * 0.75} height={h - tebal} />
+    <rect x={w - 18 - tebal * 0.75} y={-h + tebal} width={tebal * 0.75} height={h - tebal} />
+  </g>
+);
+
+/** Pintu kamar kayu dengan kusen tebal; bagian atas berjeruji kisi-kisi (garis terang tipis). */
+export const PintuKamar: React.FC<{ x: number; y: number; w: number; h: number; col?: string; garis?: string; kisi?: number }> = ({ x, y, w, h, col = '#160b06', garis = '#5a3a22', kisi = 4 }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <rect x={-22} y={-h - 26} width={w + 44} height={26} fill={INK} />
+    <rect x={-22} y={-h} width={22} height={h} fill={INK} /><rect x={w} y={-h} width={22} height={h} fill={INK} />
+    <rect x={0} y={-h} width={w} height={h} fill={col} />
+    <g stroke={garis} strokeWidth={2} opacity={0.75}>
+      {Array.from({ length: kisi }, (_, i) => <line key={i} x1={(w / (kisi + 1)) * (i + 1)} y1={-h + 10} x2={(w / (kisi + 1)) * (i + 1)} y2={-h * 0.12} />)}
+      <line x1={8} y1={-h * 0.36} x2={w - 8} y2={-h * 0.36} />
+      <line x1={8} y1={-h * 0.72} x2={w - 8} y2={-h * 0.72} />
+    </g>
+  </g>
+);
+
+/** Jendela papan (krepyak) tertutup: kusen gelap dengan bilah mendatar. */
+export const JendelaPapan: React.FC<{ x: number; y: number; w: number; h: number; col?: string; garis?: string }> = ({ x, y, w, h, col = '#120905', garis = '#4a2e1a' }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <rect x={-12} y={-12} width={w + 24} height={h + 24} fill={INK} />
+    <rect x={0} y={0} width={w} height={h} fill={col} />
+    <g stroke={garis} strokeWidth={2} opacity={0.7}>{Array.from({ length: 4 }, (_, i) => <line key={i} x1={6} y1={(h / 5) * (i + 1)} x2={w - 6} y2={(h / 5) * (i + 1)} />)}</g>
+    <rect x={-20} y={h + 4} width={w + 40} height={16} fill={INK} />
+  </g>
+);
+
+/** Bangku/bale kayu panjang. */
+export const Bangku: React.FC<{ x: number; y: number; w: number; h: number; col?: string }> = ({ x, y, w, h, col = INK }) => (
+  <g transform={`translate(${x} ${y})`} fill={col}>
+    <rect x={0} y={-h} width={w} height={18} />
+    <rect x={20} y={-h + 18} width={14} height={h - 18} /><rect x={w - 34} y={-h + 18} width={14} height={h - 18} />
+    <rect x={20} y={-h * 0.4} width={w - 40} height={8} />
+  </g>
+);

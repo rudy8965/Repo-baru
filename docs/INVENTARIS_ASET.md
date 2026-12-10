@@ -1,0 +1,75 @@
+# Inventaris aset dari video referensi
+
+Sumber: Penjaga Lilin (PL, 48 shot), Kurang Selembar (KS, 50 shot), Tawa Dari Jauh (TDJ, 25 shot).
+Kode shot = nomor urut potongan adegan di video. Status: ✅ ada dan sudah dibandingkan · 🟡 ada, belum sama · ❌ belum ada.
+
+## Latar
+| Aset | Muncul di | Status |
+|---|---|---|
+| Dinding gedek besar (amber) | PL00–03, PL13–20, PL34, PL40–41 | 🟡 |
+| Dinding gedek kecil kelabu/biru | PL10, PL22, PL32–33, PL38, PL47 | 🟡 |
+| Anyaman kotak serong | KS46–47 | 🟡 |
+| Dinding polos amber | KS, TDJ | ✅ |
+| Rumah tampak potong (rangka atap) | KS01, KS14, KS34 | 🟡 |
+| Bangunan setengah jadi (tiang bambu, perancah) | KS23 | ❌ |
+| Rumah dua lantai Pak Wiryo + pagar | KS18 | ❌ |
+| Kampung senja: deretan rumah, kelapa, tukang pulang | KS07, KS24 | ❌ |
+| Jalan desa di antara dua rumah, pagar, cahaya di ujung | PL44 | ❌ |
+| Rumah depan berventilasi + pintu | TDJ03, TDJ22 | ✅ |
+| Sumur beratap dengan kerekan | TDJ01 | 🟡 |
+| Jemuran + rumpun pisang | TDJ00, 02, 05, 07, 23 | ✅ |
+| Pagar bambu runcing | TDJ02, TDJ10 | ✅ |
+| Sawah senja + kelapa | PL04 | 🟡 |
+| Pintu/jendela ke malam biru (gunung, kabut) | PL09, PL11, PL23–28 | 🟡 |
+| Ruang biru berkabut | PL21–22, KS35–39 | 🟡 |
+
+## Perabot dan benda
+| Aset | Muncul di | Status |
+|---|---|---|
+| Lilin di baskom (menyala, miring, padam, asap) | PL00–03, PL13, PL15–20, PL34, PL40–43 | 🟡 dibandingkan: Replika PL00, PL13, PL15 |
+| Meja pendek panjang (tepi bertingkat) | PL00, PL15, PL17–18, PL20, PL40–41 | 🟡 dibandingkan: ReplikaPL15 |
+| Pintu kamar berteralis/bilah | PL08, PL14, PL16, PL19, PL29–30, PL42 | 🟡 dibandingkan: ReplikaPL08, PL14 |
+| Bale/dipan bambu | PL11, PL30–31, PL45 | 🟡 Bangku (PL14) |
+| Lemari pakaian | PL36, KS01–02 | 🟡 |
+| Lemari kaca/rak berlaci | KS03, KS21, KS44 | ❌ |
+| Rak barang warung (toples) | KS09 | ❌ |
+| Jam dinding | PL08, PL16, PL35, PL39 | 🟡 |
+| Rak + radio, lampu gantung | PL09, PL36 | 🟡 |
+| Mesin jahit | KS01, KS14, KS28 | 🟡 |
+| Gulungan kain di meja | KS28 | ❌ |
+| Kaleng uang | KS04, KS22, KS29, KS41 | 🟡 |
+| Dompet | KS08 | ❌ |
+| Baskom + yuyu | KS12–16 | 🟡 |
+| Gelas susu, permen, kelereng | KS19–20, KS32 | 🟡 |
+| Cermin pintu lemari | KS39–41 | 🟡 |
+| Lampu dinding semprong | KS30 | 🟡 |
+| Kain hitam terlipat / uang di laci | PL12, PL46 | ❌ |
+| Ranjang bayi, bedong, dipan, lampu rak, jendela bertirai | TDJ04–21 | ✅ |
+| Bunga kamboja | TDJ09 | 🟡 |
+
+## Tokoh dan makhluk
+| Aset | Muncul di | Status |
+|---|---|---|
+| Lastri berselendang (konde belakang) | PL00–03, PL15, PL17, PL20, PL27, PL34, PL37, PL40 | 🟡 dibandingkan: PL00, PL15, PL08 |
+| Parman (berselubung kain hitam) | PL05–07, PL23–28 | 🟡 |
+| Ningsih, Sugeng (berbaring sakit) | KS | 🟡 |
+| Pak Wiryo (peci tinggi, kurus) | KS10, KS25–26, KS35–37 | ❌ |
+| Hantu biru tembus pandang + kabut | KS35–37 | ❌ |
+| Tukang membawa cangkul/ember | KS24 | 🟡 |
+| Mbah (perempuan tua) | TDJ02, TDJ10 | ✅ |
+| Sari, Bayu, Laras | TDJ | ✅ |
+| Bayangan raksasa di dinding | PL01–03, PL06–07, PL15–16, PL40 | 🟡 |
+| Celeng | PL10, PL38 | 🟡 |
+| Tangan hantu / tangan mengambil uang | KS00, KS04 | 🟡 |
+| Bayangan kuntilanak di tirai | TDJ19 | ✅ |
+
+## Efek
+| Aset | Muncul di | Status |
+|---|---|---|
+| Sinar dari jendela + debu | PL45, KS21, KS47 | 🟡 |
+| Kabut lantai | PL22, KS35–37, KS42 | 🟡 |
+| Label waktu "JAM 02.00", "SORE TADI" | KS14, KS32, KS44, TDJ17 | ✅ |
+| Benda depan kabur | KS05, KS42 | 🟡 |
+
+## Kemajuan
+- Kelompok 1 (adegan lilin Penjaga Lilin: PL00, PL13, PL15, PL08, PL14) — dibandingkan, lihat komposisi `ReplikaLilin`, `ReplikaPL13/15/08/14`.

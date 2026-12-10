@@ -6,7 +6,7 @@ import { TW, TH } from './engine/thumb';
 import { CERITA } from './videos';
 import { GaleriTokoh } from './engine/Galeri';
 import { GaleriGerak, UjiBayangan } from './engine/GaleriGerak';
-import { ReplikaCeleng, ReplikaKotak, ReplikaLilin, ReplikaPintu, ReplikaTangan } from './engine/Replika';
+import { ReplikaPL08, ReplikaPL13, ReplikaPL14, ReplikaPL15, ReplikaCeleng, ReplikaKotak, ReplikaLilin, ReplikaPintu, ReplikaTangan } from './engine/Replika';
 import { GaleriBenda, UjiMalamDalam, UjiMalamLuar } from './engine/GaleriKelir';
 import { UjiAngin, UjiBambu, UjiDesa, UjiHutan, UjiMakam, UjiPisang, UjiSawah } from './engine/GaleriLatar';
 
@@ -25,7 +25,7 @@ export const Root: React.FC = () => (
     <Composition id="GaleriTokoh" component={GaleriTokoh} durationInFrames={120} fps={FPS} width={W} height={H} />
     <Composition id="GaleriGerak" component={GaleriGerak} durationInFrames={120} fps={FPS} width={W} height={H} />
     <Composition id="UjiBayangan" component={UjiBayangan} durationInFrames={360} fps={FPS} width={W} height={H} />
-    {([['LatarDesa', UjiDesa], ['LatarHutan', UjiHutan], ['LatarMakam', UjiMakam], ['LatarSawah', UjiSawah], ['UjiPisang', UjiPisang], ['UjiAngin', UjiAngin], ['UjiBambu', UjiBambu], ['UjiMalamDalam', UjiMalamDalam], ['UjiMalamLuar', UjiMalamLuar], ['GaleriBenda', GaleriBenda], ['ReplikaPintu', ReplikaPintu], ['ReplikaLilin', ReplikaLilin], ['ReplikaKotak', ReplikaKotak], ['ReplikaTangan', ReplikaTangan], ['ReplikaCeleng', ReplikaCeleng]] as const).map(([id, C]) => (
+    {([['LatarDesa', UjiDesa], ['LatarHutan', UjiHutan], ['LatarMakam', UjiMakam], ['LatarSawah', UjiSawah], ['UjiPisang', UjiPisang], ['UjiAngin', UjiAngin], ['UjiBambu', UjiBambu], ['UjiMalamDalam', UjiMalamDalam], ['UjiMalamLuar', UjiMalamLuar], ['GaleriBenda', GaleriBenda], ['ReplikaPintu', ReplikaPintu], ['ReplikaLilin', ReplikaLilin], ['ReplikaKotak', ReplikaKotak], ['ReplikaTangan', ReplikaTangan], ['ReplikaCeleng', ReplikaCeleng], ['ReplikaPL13', ReplikaPL13], ['ReplikaPL15', ReplikaPL15], ['ReplikaPL08', ReplikaPL08], ['ReplikaPL14', ReplikaPL14]] as const).map(([id, C]) => (
       <Composition key={id} id={id} component={C} durationInFrames={id === 'UjiAngin' ? 720 : ['UjiBambu', 'UjiMalamLuar', 'UjiMalamDalam'].includes(id) ? 600 : 360} fps={FPS} width={W} height={H} />
     ))}
   </>
