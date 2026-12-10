@@ -37,3 +37,11 @@ Narasi (teks) + voice over. Latar, tokoh, gerak, dan kamera dirancang dari isi n
   Paralaks: `<Lapis k={0..1+} pan={geser}>`. Latar siap pakai: `LatarDesa`, `LatarHutan`, `LatarMakam`, `LatarSawah` (+ `LatarDepan` sesudah tokoh).
 - **Aturan**: kalau narasi butuh aset yang belum ada, buat aset baru di `src/engine/` (bukan di folder video) supaya bisa dipakai lagi.
 - **Kamera dan latar**: `Cam` (zoom/geser), `Backdrop` (amber, dusk, night, flash), `Glow`, `key(t, ...)` animasi berkunci.
+
+## Aset dari video referensi (`rumah.tsx`)
+Dibuat mengikuti Penjaga Lilin, Kurang Selembar, Tawa Dari Jauh. Pembanding asli vs Repo-baru: komposisi `Replika*`.
+- **Dinding**: `<Dinding pola="anyaman|anyamanHalus|kotak" terang>` — gedek besar 3 garis (kamar amber), gedek kecil 4 garis (dinding kelabu/biru, `terang`), anyaman kotak serong.
+- **Cahaya bulan biru**: `Backdrop tone="bulan"`; `JendelaMalam`, `PintuMalam` (daun pintu bilah papan, gunung & kabut biru di luar, sosok di ambang lewat children), `PemandanganMalam`.
+- **Benda**: `Lilin` (lilin tinggi di baskom, `padam` → asap, `miring`/`goyang` api), `JamDinding`, `KalengBiskuit` (kaleng kotak berlabel oval berisi uang), `KalengBulat`, `Kelereng`, `Baskom` (riak, `yuyu`), `Yuyu`, `MesinJahit`, `GelasSusu`, `Permen`, `LemariPakaian`, `LampuGantung`, `RakRadio`, `LampuDinding` (semprong), `Cermin`, `RumahLimasan`, `RumahPotong` (rangka atap tampak potong).
+- **Tokoh/makhluk**: preset `lastri` (selendang putih), `berselubung` (kain hitam), `tuyul`; `Celeng` (babi hutan berbulu kasar), `TanganHantu`.
+- **Efek**: `SinarCahaya` (berkas sinar + debu), `KabutLantai`, `LabelWaktu` ("JAM 02.00"), `Kabur` (benda depan kabur).

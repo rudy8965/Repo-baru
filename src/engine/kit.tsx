@@ -25,7 +25,7 @@ export const lin = (t: number, a: number, b: number, va: number, vb: number) =>
 /** Latar kelir: dinding amber dengan sumber cahaya hangat, butiran, vinyet, lantai gelap. */
 export const Backdrop: React.FC<{
   id: string; lx: number; ly: number; r?: number; floor: number; bright?: number;
-  tone?: 'amber' | 'dusk' | 'night' | 'flash';
+  tone?: 'amber' | 'dusk' | 'night' | 'flash' | 'bulan';
   lantaiTerang?: number; // 0..1 lantai di dekat lampu ikut terang (agar bayangan lantai terlihat)
 }> = ({ id, lx, ly, r = 900, floor, bright = 1, tone = 'amber', lantaiTerang = 0 }) => {
   const pal = {
@@ -33,6 +33,7 @@ export const Backdrop: React.FC<{
     dusk: ['#f0bf72', '#c4843a', '#7a4818', '#2e180a', '#120804'],
     night: ['#b88444', '#7c4e22', '#3c220e', '#1a0d06', '#0b0503'],
     flash: ['#d7a861', '#a26a2e', '#4e2c12', '#140a05', '#070302'],
+    bulan: ['#8ea3bf', '#566d8c', '#2b3a52', '#111a28', '#070b12'],
   }[tone];
   return (
     <g>
@@ -222,6 +223,10 @@ export type Rupa = {
   tinggi?: number; // 1 = dewasa; anak ±0.62
   gemuk?: number; // lebar badan, 1 = biasa
   bungkuk?: number; // derajat tambahan condong (orang tua)
+  selendang?: boolean; // selendang putih di bahu
+  selubung?: boolean; // berselubung kain hitam dari kepala sampai lutut
+  kepalaBesar?: number; // pengali ukuran kepala (tuyul ±1.5)
+  telinga?: boolean; // telinga lebar runcing (tuyul)
 };
 
 /** Preset tokoh. Pakai: <Figure kind="nenek" .../> atau kind={{ ...PRESET.sari, rambut: 'terurai' }} */
@@ -238,6 +243,9 @@ export const PRESET = {
   anakLaki: { badan: 'laki', rambut: 'pendek', bawah: 'celana', atasan: 'kaos', tinggi: 0.62, gemuk: 0.85 },
   anakPerempuan: { badan: 'perempuan', rambut: 'kuncir', bawah: 'daster', atasan: 'kebaya', tinggi: 0.6, gemuk: 0.85 },
   kuntilanak: { badan: 'perempuan', rambut: 'terurai', bawah: 'daster', atasan: 'kebaya', tinggi: 1.04, gemuk: 0.9 },
+  lastri: { badan: 'perempuan', rambut: 'sanggul', bawah: 'kain', atasan: 'kebaya', selendang: true },
+  berselubung: { badan: 'laki', rambut: 'pendek', bawah: 'celana', atasan: 'kemeja', selubung: true, gemuk: 1.05 },
+  tuyul: { badan: 'laki', rambut: 'botak', bawah: 'celana', atasan: 'kaos', tinggi: 0.52, gemuk: 0.85, kepalaBesar: 1.6, telinga: true },
 } satisfies Record<string, Rupa>;
 export type NamaPreset = keyof typeof PRESET;
 
@@ -258,7 +266,7 @@ export const Figure: React.FC<{
   const ang = useAngin();
   const tNow = useCurrentFrame() / FPS;
   const wAngin = ang.ada && ang.kuat > 0 ? (tiup(tNow - 0.1, x, ang.kuat, ang.arah, 3.3) + getar(tNow, x, ang.kuat, 5) * 0.25) * dir : 0; // satuan lokal, + = arah hadap
-  const kepala = tg < 0.8 ? 1 + (1 - tg) * 0.7 : 1; // anak: kepala relatif lebih besar
+  const kepala = R.kepalaBesar ?? (tg < 0.8 ? 1 + (1 - tg) * 0.7 : 1); // anak: kepala relatif lebih besar
   const TH = 23, SH = 23, TO = 31, UA = 16, FA = 15;
   const leg = (h: number, k: number) => {
     const knee: V = [Math.sin(rad(h)) * TH, Math.cos(rad(h)) * TH];
@@ -345,6 +353,7 @@ export const Figure: React.FC<{
       <ellipse cx={C[0]} cy={C[1]} rx={6.4} ry={7} transform={`rotate(${pose.lean + pose.head} ${C[0]} ${C[1]})`} />
       <ellipse cx={C[0] + Math.cos(HA) * 3.2 - hUp[0] * 3.4} cy={C[1] + Math.sin(HA) * 3.2 - hUp[1] * 3.4} rx={3.4} ry={3.2} />
       {rambut}
+      {R.telinga && <path d={`M ${hp(-1, 1)[0]} ${hp(-1, 1)[1]} L ${hp(-9.5, 6.5)[0]} ${hp(-9.5, 6.5)[1]} L ${hp(-3.5, -2.5)[0]} ${hp(-3.5, -2.5)[1]} Z`} />}
     </g>
   );
 
@@ -360,6 +369,18 @@ export const Figure: React.FC<{
       <path d={torso} stroke="none" />
       {line(neckA, neckB, 4.2)}
       {face}
+      {R.selendang && (
+        // selendang putih lebar: melingkar di bahu & tengkuk, ujung depan menjuntai panjang sampai pinggang (ikut angin)
+        <g fill="#ece6da" stroke="none">
+          <path d={smooth([at(S, 4, -8.6), at(S, 6.5, -2), at(S, 5, 6.6), at(S, 0.5, 9.6), geser(at(S, -19, 9.4), 2), geser(at(S, -21, 6.4), 2.4), at(S, -6, 4.6), at(S, -2.5, -1), at(S, -5, -8.2)])} />
+          <path d={`M ${geser(at(S, -19, 9.4), 2)[0]} ${geser(at(S, -19, 9.4), 2)[1]} L ${geser(at(S, -22, 8.4), 2.4)[0]} ${geser(at(S, -22, 8.4), 2.4)[1]} L ${geser(at(S, -20.5, 7.4), 2.3)[0]} ${geser(at(S, -20.5, 7.4), 2.3)[1]} L ${geser(at(S, -22.5, 6.6), 2.5)[0]} ${geser(at(S, -22.5, 6.6), 2.5)[1]} L ${geser(at(S, -21, 6.4), 2.4)[0]} ${geser(at(S, -21, 6.4), 2.4)[1]} Z`} />
+          <path d={smooth([at(S, 2, 3), at(S, -8, 6.8), at(S, -8.6, 6.2), at(S, 1, 2.4)])} fill="#cbc4b6" />
+        </g>
+      )}
+      {R.selubung && (
+        // kain hitam menutup kepala, bahu, sampai lutut
+        <path d={poly(hull([hp(-8, 2), hp(-2, 9), hp(5, 8), hp(8.5, 0), at(S, 2, 8.4), at(S, 2, -8.4), geser([kF[0] + 6, kF[1] + 4], 2), geser([kB[0] - 6, kB[1] + 4], 2), geser(at(P, -6, -10), 1.6), geser(at(P, -6, 10), 1.6)]))} stroke="none" />
+      )}
       {/* lengan depan */}
       {line(S, AF.el, 5)}{line(AF.el, AF.hd, 4.2)}
       <g transform={`translate(${AF.hd[0]} ${AF.hd[1]}) rotate(${-(pose.aF[0] + pose.aF[1])})`} stroke="none">
