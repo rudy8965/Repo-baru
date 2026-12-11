@@ -162,3 +162,29 @@ export const Gebyok: React.FC<{ x: number; y: number; w: number; h: number; pint
     })}
   </g>
 );
+
+/** Lampu jalan desa: tiang kayu dengan lengan, lentera minyak tergantung (api berkedip). (x,y) = kaki tiang.
+ *  Pusat nyala ada di (x + 46s, y - 500s) — pakai itu untuk arah bayangan. */
+export const LampuJalan: React.FC<{ id: string; x: number; y: number; s?: number; t: number; arah?: 1 | -1 }> = ({ id, x, y, s = 1, t, arah = 1 }) => {
+  const n = Math.sin(t * 23) * 0.5 + Math.sin(t * 37 + 1) * 0.3 + Math.sin(t * 11) * 0.2;
+  const ayun = Math.sin(t * 1.4) * 2;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s * arah} ${s})`}>
+      <Glow id={`${id}-g`} x={46} y={-500} r={420} o={0.32 * (1 + n * 0.06)} />
+      {/* tiang kayu sedikit miring + lengan */}
+      <path d="M -9 0 L -6 -590 L 6 -590 L 9 0 Z" fill={INK} />
+      <path d="M -4 -560 L 62 -560 L 62 -552 L -4 -540 Z" fill={INK} />
+      <path d="M 0 -520 L 40 -556" stroke={INK} strokeWidth={5} />
+      <g transform={`rotate(${ayun} 50 -556)`}>
+        <path d="M 50 -556 L 50 -538" stroke={INK} strokeWidth={2.5} />
+        {/* lentera: tutup, kaca, alas */}
+        <path d="M 34 -538 L 66 -538 L 58 -530 L 42 -530 Z" fill={INK} />
+        <path d="M 40 -530 L 60 -530 L 62 -478 L 38 -478 Z" fill="#f3d7a0" opacity={0.3} stroke={INK} strokeWidth={2.5} />
+        <Glow id={`${id}-g2`} x={50} y={-500} r={46} o={0.6} c="#ffe6b0" />
+        <ellipse cx={50 + n * 0.6} cy={-500} rx={3.4} ry={8.5 + n * 2} fill="#ffd27a" opacity={0.95} />
+        <ellipse cx={50 + n * 0.4} cy={-497} rx={1.6} ry={4} fill="#fff4d6" />
+        <rect x={36} y={-480} width={28} height={7} fill={INK} />
+      </g>
+    </g>
+  );
+};

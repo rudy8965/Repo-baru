@@ -12,7 +12,7 @@ on:
         required: false
         default: '18'
       skala:
-        description: 'Skala resolusi (1 = 1080x1920, 1.5 = 1620x2880; harus menghasilkan angka bulat)'
+        description: 'Skala resolusi (1 = 1080x1920, 1.25 = 1350x2400, 1.5 = 1620x2880; harus menghasilkan angka bulat)'
         required: false
         default: '1'
 

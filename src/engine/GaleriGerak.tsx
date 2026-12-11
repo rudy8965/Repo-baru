@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
-import { Backdrop, Bayangan, Cam, FPS, Figure, Grain, INK, NamaPose, POSE, gait, key } from './kit';
+import { Backdrop, Bayangan, Cam, FPS, Figure, Grain, H, INK, NamaPose, NamaPreset, POSE, W, berjalan, gait, key } from './kit';
 import { Kursi, LampShelf, Meja, Pintu, Teplok } from './props';
 import { Fonts } from './Cerita';
 
@@ -59,6 +59,28 @@ export const UjiBayangan: React.FC = () => {
           <Kursi x={244} y={1300} s={5.4 * 0.9} />
         </Cam>
         <Grain id="ubg" />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/** Uji jalan natural: tiga tokoh berjalan dengan berjalan() — cek kaki tidak meluncur, lutut, lengan, naik-turun pinggul. */
+export const UjiJalan: React.FC = () => {
+  const t = useCurrentFrame() / FPS;
+  const baris: [string, number, number, number][] = [['raka', 540, 5, 300], ['sarmiMuda', 1160, 5, 260], ['tetangga', 1780, 5, 240]];
+  return (
+    <AbsoluteFill style={{ background: '#d8c3a0' }}>
+      <svg width={W} height={H}>
+        {baris.map(([k, y, s, jarak]) => {
+          const w = berjalan(t, [[0, 120], [4, 120 + jarak * 3]], s, k as NamaPreset, { terus: true });
+          return (
+            <g key={k}>
+              <rect x={0} y={y} width={W} height={4} fill="#5a4630" />
+              {Array.from({ length: 12 }, (_, i) => <rect key={i} x={i * 100} y={y} width={2} height={20} fill="#5a4630" />)}
+              <Figure kind={k as NamaPreset} x={w.x} y={y} s={s} dir={1} pose={w.pose} />
+            </g>
+          );
+        })}
       </svg>
     </AbsoluteFill>
   );

@@ -1,12 +1,13 @@
 import React from 'react';
 import { WajahTua } from '../../engine/wajahtua';
-import { Backdrop, Bayangan, Cam, Figure, Glow, INK, POSE, Pose, gait, kepalaDi, key, lin } from '../../engine/kit';
+import { WajahMuda } from '../../engine/wajahmuda';
+import { Backdrop, Bayangan, Cam, Figure, Glow, INK, POSE, Pose, berjalan, gait, kepalaDi, key, lin } from '../../engine/kit';
 import { Angin } from '../../engine/angin';
-import { Dinding, JendelaMalam, Lilin, LampuTiang, LabelWaktu, PintuKamar, RumahLimasan, Kabur } from '../../engine/rumah';
+import { Dinding, JendelaMalam, Lilin, LabelWaktu, PintuKamar, RumahLimasan, Kabur } from '../../engine/rumah';
 import { Kelapa, LatarDesa, PagarBambu, Semak, Tanah } from '../../engine/luar';
 import { Teplok, Bed } from '../../engine/props';
-import { AngloKemenyan, CerminUkir, Coretan, Gebyok, Kendi, KerisPloncon, Rantang, Sesajen, Susuk, Tungku } from '../../engine/jawa';
-import { KursiMakan } from '../../engine/makan';
+import { AngloKemenyan, CerminUkir, Coretan, Gebyok, Kendi, KerisPloncon, LampuJalan, Rantang, Sesajen, Susuk, Tungku } from '../../engine/jawa';
+import { KursiMakan, Tongkat } from '../../engine/makan';
 import type { Shot, ShotFn } from '../../engine/Cerita';
 import subs from './subs.json';
 
@@ -25,7 +26,7 @@ const kp = (x: number, y: number, s: number, p: Pose, k: Parameters<typeof kepal
 // ---------------------------------------------------------------- latar: desa malam & rumah Mbah Sarmi
 const RumahSarmi: React.FC<{ id: string; x?: number; y?: number; s?: number; pintu?: number; jendela?: number; children?: React.ReactNode; pagi?: boolean }> = ({ id, x = 300, y = L, s = 1.25, pintu = 0, jendela = 0, children, pagi }) => (
   <g>
-    <RumahLimasan id={id} x={x} y={y} s={s} nyala={0} col={pagi ? '#2a2622' : INK} />
+    <RumahLimasan id={id} x={x} y={y} s={s} nyala={0} col={pagi ? '#2a2622' : '#24190f'} />
     {/* pintu (kanan) & jendela (kiri) */}
     <rect x={x + 250 * s} y={y - 230 * s} width={90 * s} height={210 * s} fill="#0c0603" />
     {pintu > 0 && <rect x={x + 250 * s} y={y - 230 * s} width={14 * s * pintu} height={210 * s} fill="#d99a54" opacity={0.8} />}
@@ -38,7 +39,7 @@ const RumahSarmi: React.FC<{ id: string; x?: number; y?: number; s?: number; pin
 const Desa: React.FC<{ t: number; id: string; pan?: number; s?: 'tenang' | 'mencekam' | 'sedang'; suasana?: 'malam' | 'senja' | 'subuh'; children?: React.ReactNode; depan?: boolean; lampu?: boolean }> = ({ t, id, pan = 0, s = 'tenang', suasana = 'malam', children, depan = true, lampu = true }) => (
   <Angin suasana={s}>
     <LatarDesa id={id} t={t} pan={pan} suasana={suasana} />
-    {lampu && <LampuTiang id={`${id}-lt`} x={880 - pan * 0.9} y={L} s={1.1} t={t} />}
+    {lampu && <LampuJalan id={`${id}-lt`} x={880 - pan * 0.9} y={L} s={1} t={t} arah={-1} />}
     {children}
     {depan && <><Semak x={-60} y={L + 40} s={1.4} t={t} seed={3} /><Kelapa x={1060} y={L + 60} s={1.1} t={t} /></>}
     <Tanah y={L + 40} />
@@ -54,7 +55,7 @@ const S00: ShotFn = ({ t, id }) => (
   </Cam>
 );
 const BERDIRI_ANGGUN: Pose = { ...POSE.berdiri, head: -4, aF: [8, 20], aB: [-4, 12] };
-const DiPintu: React.FC<{ t: number; id: string; z: number; at: [number, number]; ox?: number; oy?: number; pose?: Pose; bayangTua?: number }> = ({ t, id, z, at, ox = 0, oy = 0, pose = BERDIRI_ANGGUN, bayangTua = 0 }) => (
+const DiPintu: React.FC<{ t: number; id: string; z: number; at: [number, number]; ox?: number; oy?: number; pose?: Pose; bayangTua?: number; children?: React.ReactNode }> = ({ t, id, z, at, ox = 0, oy = 0, pose = BERDIRI_ANGGUN, bayangTua = 0, children }) => (
   <Angin suasana="diam">
     <Fokus z={z} at={at} ox={ox} oy={oy}>
       <Backdrop id={id} lx={760} ly={640} r={900} floor={L} lantaiTerang={0.6} />
@@ -64,6 +65,7 @@ const DiPintu: React.FC<{ t: number; id: string; z: number; at: [number, number]
       {bayangTua > 0 && <g opacity={bayangTua * 0.55}><Kabur id={`${id}-kb`} kuat={6}><Figure kind={TUA} x={300} y={L - 40} s={KS * 1.35} dir={1} pose={{ ...POSE.berdiri, aF: [10, 30] }} col="#0a0402" /></Kabur></g>}
       <Figure kind={MUDA} x={560} y={L} s={KS} dir={1} pose={pose} />
       <rect x={0} y={L} width={1080} height={700} fill={INK} />
+      {children}
     </Fokus>
   </Angin>
 );
@@ -82,9 +84,9 @@ const Gunjing: React.FC<{ t: number; id: string; z?: number; at?: [number, numbe
       <Glow id={`${id}-pr`} x={220} y={940} r={160} o={0.35} />
       <circle cx={220} cy={930} r={7} fill="#ffe0a0" />
       <Figure kind="petani" x={150} y={1150} s={KS * 0.9} dir={1} pose={{ ...POSE.duduk, lean: 18, head: 10 }} />
-      <Figure kind="ibu" x={300} y={L} s={KS * 0.95} dir={-1} pose={{ ...POSE.berdiri, lean: 12, head: 14, aF: [70, 90] }} />
-      <Figure kind="kakek" x={420} y={L} s={KS * 0.9} dir={-1} pose={{ ...POSE.berdiri, head: 8 }} />
-      <Figure kind={MUDA} x={key(t, [[0, 640], [4, 900]])} y={L} s={KS * 0.95} dir={1} pose={gait(t * 2.6)} />
+      <Figure kind="ibu" x={480} y={L} s={KS * 0.95} dir={1} pose={{ ...POSE.berdiri, lean: 12, head: 14, aF: [40, 110], aB: [10, 20] }} />
+      <Figure kind="kakek" x={600} y={L} s={KS * 0.9} dir={-1} pose={{ ...POSE.berdiri, head: 8, lean: 6 }} />
+      {(() => { const w = berjalan(t, [[0, 700], [4, 1080]], KS * 0.95, MUDA, { terus: true }); return <Figure kind={MUDA} x={w.x} y={L} s={KS * 0.95} dir={1} pose={w.pose} />; })()}
     </Desa>
   </Fokus>
 );
@@ -92,7 +94,7 @@ const S05: ShotFn = ({ t, id }) => <Gunjing t={t} id={id} />;
 const S06: ShotFn = ({ t, id }) => (
   <Cam z={1.15} cx={540} cy={1000}>
     <Desa t={t} id={id} pan={t * 30} s="sedang">
-      <Figure kind={MUDA} x={key(t, [[0, 520], [5, 760]])} y={L} s={KS * 0.8} dir={1} pose={gait(t * 2.4)} opacity={lin(t, 3, 5, 1, 0.3)} />
+      {(() => { const w = berjalan(t, [[0, 520], [5, 760]], KS * 0.8, MUDA, { terus: true }); return <Figure kind={MUDA} x={w.x} y={L} s={KS * 0.8} dir={1} pose={w.pose} opacity={lin(t, 3, 5, 1, 0.3)} />; })()}
     </Desa>
   </Cam>
 );
@@ -136,35 +138,41 @@ const S13: ShotFn = ({ t, id }) => (
 );
 
 // ---------------------------------------------------------------- 15–19: rumah gelap, pintu terbuka sedikit
-const JalanMalam: React.FC<{ t: number; id: string; rx: number; lx?: number; z?: number; at?: [number, number]; ox?: number; oy?: number; pintu?: number; rp?: Pose; jendela?: number; s?: 'tenang' | 'mencekam' | 'sedang'; children?: React.ReactNode; depan?: React.ReactNode }> = ({ t, id, rx, lx = 150, z = 1, at = [540, 960], ox = 0, oy = 0, pintu = 0.4, rp, jendela = 0, s = 'mencekam', children, depan }) => (
+const JalanMalam: React.FC<{ t: number; id: string; rx: number; lx?: number; z?: number; at?: [number, number]; ox?: number; oy?: number; pintu?: number; rp?: Pose; jendela?: number; s?: 'tenang' | 'mencekam' | 'sedang'; children?: React.ReactNode; depan?: React.ReactNode; rs?: number; masuk?: number }> = ({ t, id, rx, rs = KS * 0.6, masuk = 1, lx = 150, z = 1, at = [540, 960], ox = 0, oy = 0, pintu = 0.4, rp, jendela = 0, s = 'mencekam', children, depan }) => (
   <Fokus z={z} at={at} ox={ox} oy={oy}>
-    <Desa t={t} id={id} s={s} lampu={false}>
+    <Desa t={t} id={id} s={s} lampu={false} depan={false}>
       <RumahSarmi id={`${id}-r`} x={360} pintu={pintu} jendela={jendela} />
-      <LampuTiang id={`${id}-lt`} x={lx} y={L} s={1.1} t={t} />
+      <LampuJalan id={`${id}-lt`} x={lx} y={L} s={1} t={t} arah={lx > 540 ? -1 : 1} />
       {children}
-      <Bayangan id={`${id}-b`} lampu={{ x: lx + 10, y: 760 }} lantai={L} di={rx}>
-        <Figure kind="raka" x={rx} y={L} s={KS * 0.9} dir={1} pose={rp ?? gait(t * 4)} hold={<g transform="translate(0 6) scale(0.11)"><Rantang x={0} y={100} /></g>} />
-      </Bayangan>
+      <g opacity={masuk}><Bayangan id={`${id}-b`} lampu={{ x: lx + (lx > 540 ? -46 : 46), y: L - 500 }} lantai={L} di={rx}>
+        <Figure kind="raka" x={rx} y={L} s={rs} dir={1} pose={rp ?? POSE.berdiri} hold={<g transform="translate(0 6) scale(0.11)"><Rantang x={0} y={100} /></g>} />
+      </Bayangan></g>
     </Desa>
     {depan}
   </Fokus>
 );
-const S14: ShotFn = ({ t, id }) => <JalanMalam t={t} id={id} rx={key(t, [[0, 60], [2.6, 260]])} z={1.1} at={[560, 1000]} />;
+const S14: ShotFn = ({ t, id }) => { const w = berjalan(t, [[0, 60], [2.6, 260]], KS * 0.6, 'raka'); return <JalanMalam t={t} id={id} rx={w.x} rp={w.pose} z={1.1} at={[560, 1000]} />; };
 const S15: ShotFn = ({ t, id }) => <JalanMalam t={t} id={id} rx={260} z={key(t, [[0, 1.7], [2.6, 2]])} at={[420, L - 300]} rp={POSE.berdiri} pintu={key(t, [[0, 0.4], [2.6, 0.7]])} />;
 const RAKA_PANGGIL: Pose = { ...POSE.berdiri, lean: 8, head: -6, aF: [18, 64], aB: [40, 40] };
 const S16: ShotFn = ({ t, id }) => <JalanMalam t={t} id={id} rx={640} z={1.9} at={[620, 1080]} rp={RAKA_PANGGIL} pintu={0.5} />;
 const S17: ShotFn = ({ t, id }) => <JalanMalam t={t} id={id} rx={640} z={key(t, [[0, 2.4], [3, 2.8]])} at={[360 + 290 * 1.25, 1050]} rp={RAKA_PANGGIL} pintu={key(t, [[0, 0.5], [2.2, 3]])} s="sedang" />;
-const S18: ShotFn = ({ t, id }) => <JalanMalam t={t} id={id} rx={key(t, [[0, 640], [1.6, 720]])} z={2} at={[680, 1050]} rp={t < 1.6 ? gait(t * 3) : POSE.berdiri} pintu={3} />;
+const S18: ShotFn = ({ t, id }) => {
+  // Raka melangkah ke ambang pintu yang terbuka (cahaya teplok dari dalam), lalu hilang ke dalam rumah
+  const w = berjalan(t, [[0, 600], [1.8, 740]], KS * 0.6, 'raka', { terus: true });
+  return <JalanMalam t={t} id={id} rx={w.x} z={2} at={[700, 1120]} rp={w.pose} pintu={6} masuk={lin(t, 1.3, 2, 1, 0)} />;
+};
 
 // ---------------------------------------------------------------- 20–27: ruang tengah, cermin tua
 const SX = 620, CX = 830;
 const SARMI_RIAS: Pose = { lean: 4, head: -2, aF: [60, 70], aB: [40, 80], lF: [88, 88], lB: [84, 84] };
-const RuangTengah: React.FC<{ t: number; id: string; sp?: Pose; sdir?: 1 | -1; rx?: number; rp?: Pose; susukDiPipi?: number; tutup?: number; wajahTua?: number; children?: React.ReactNode }> = ({ t, id, sp = SARMI_RIAS, sdir = 1, rx = 300, rp = { ...POSE.mengintip }, susukDiPipi = 0, wajahTua = 0, children }) => {
+const RuangTengah: React.FC<{ t: number; id: string; sp?: Pose; sdir?: 1 | -1; rx?: number; rp?: Pose; susukDiPipi?: number; tutup?: number; wajahTua?: number; makhluk?: number; children?: React.ReactNode }> = ({ t, id, sp = SARMI_RIAS, sdir = 1, rx = 300, rp = { ...POSE.mengintip }, susukDiPipi = 0, wajahTua = 0, makhluk = 0, children }) => {
   const kepala = kp(SX, L, KS, sp, MUDA, sdir);
   return (
     <Angin suasana="diam">
       <Backdrop id={id} lx={CX} ly={900} r={850} floor={L} bright={0.8} lantaiTerang={0.5} />
       <Gebyok x={-20} y={L} w={1120} h={900} pintu={false} o={0.55} />
+      {/* bayangan makhluk di dinding: lebih besar dari tubuhnya, bungkuk, rambut terurai, berkedut */}
+      {makhluk > 0 && <g opacity={makhluk * 0.9}><Kabur id={`${id}-mk`} kuat={3}><Figure kind={TUA} x={SX - 230 + Math.sin(t * 9) * 3} y={L - 20} s={KS * 1.9} dir={1} pose={{ ...POSE.berdiri, lean: 22 + Math.sin(t * 5) * 3, head: 26, aF: [70, 40], aB: [60, 50] }} col="#0a0402" /></Kabur></g>}
       <CerminUkir id={`${id}-c`} x={CX} y={L} s={1} t={t} pantul={
         <g>
           {/* pantulan wajah Mbah di cermin (menghadap kita) */}
@@ -191,7 +199,7 @@ const RuangTengah: React.FC<{ t: number; id: string; sp?: Pose; sdir?: 1 | -1; r
     </Angin>
   );
 };
-const S19: ShotFn = ({ t, id }) => <Cam z={key(t, [[0, 1.05], [4, 1.15]])} cx={600} cy={980}><RuangTengah t={t} id={id} rx={key(t, [[0, 160], [1.6, 300]])} rp={t < 1.6 ? gait(t * 3) : POSE.berdiri} /></Cam>;
+const S19: ShotFn = ({ t, id }) => { const w = berjalan(t, [[0, 140], [2, 300]], KS, 'raka'); return <Cam z={key(t, [[0, 1.05], [4, 1.15]])} cx={600} cy={980}><RuangTengah t={t} id={id} rx={w.x} rp={w.pose} /></Cam>; };
 const S20: ShotFn = ({ t, id }) => <Fokus z={2.6} at={kp(300, L, KS, POSE.mengintip, 'raka')} ox={60} oy={60}><RuangTengah t={t} id={id} rp={{ ...POSE.mengintip, head: 20 }} /></Fokus>;
 const CABUT: Pose = { ...SARMI_RIAS, aF: [150, 150], head: -6 };
 const S21: ShotFn = ({ t, id }) => <Fokus z={key(t, [[0, 2.2], [4, 2.8]])} at={[CX - 80, L - 560]}><RuangTengah t={t} id={id} sp={CABUT} susukDiPipi={lin(t, 1, 3, 0, 1)} /></Fokus>;
@@ -213,26 +221,39 @@ const S25: ShotFn = ({ t, id }) => <Fokus z={key(t, [[0, 3], [2.5, 3.5]])} at={k
 const S26: ShotFn = ({ t, id }) => <Fokus z={1.6} at={[380, 980]}><RuangTengah t={t} id={id} sp={{ ...SENYUM, aF: [90, 10] }} sdir={-1} rp={POSE.takut} /></Fokus>;
 
 // ---------------------------------------------------------------- 28–29: mimpi buruk, tawa di luar jendela
-const Kamar: React.FC<{ t: number; id: string; sosok?: number; gelisah?: boolean }> = ({ t, id, sosok = 0, gelisah = true }) => (
-  <Angin suasana="mencekam">
-    <Backdrop id={id} lx={720} ly={640} r={900} floor={L} tone="bulan" bright={0.7} />
-    <Dinding id={`${id}-d`} h={L} pola="anyaman" o={0.5} />
-    <JendelaMalam id={`${id}-j`} x={720} y={560} w={300} h={340} t={t} sinar={0.9} teralis={3} bulan tengah={false} />
-    {sosok > 0 && <g opacity={sosok}><defs><clipPath id={`${id}-jk`}><rect x={720} y={560} width={300} height={340} /></clipPath></defs><g clipPath={`url(#${id}-jk)`}><Figure kind={MUDA} x={880} y={1120} s={KS * 0.75} dir={-1} pose={{ ...POSE.berdiri, head: 6 }} col="#08060a" /></g></g>}
-    <Bed x={120} y={L} w={560} />
-    <Figure kind="raka" x={420 + (gelisah ? Math.sin(t * 2) * 10 : 0)} y={L - 180} s={KS} dir={-1} rot={-90 + (gelisah ? Math.sin(t * 2.4) * 4 : 0)} pose={{ ...POSE.berdiri, aF: [60 + Math.sin(t * 3) * 20, 60] }} />
-    <rect x={0} y={L} width={1080} height={700} fill={INK} />
-  </Angin>
-);
-const S27: ShotFn = ({ t, id }) => <Cam z={key(t, [[0, 1.1], [4, 1.25]])} cx={480} cy={1050}><Kamar t={t} id={id} /></Cam>;
-const S28: ShotFn = ({ t, id }) => <Fokus z={key(t, [[0, 1.6], [5, 2.1]])} at={[760, 760]}><Kamar t={t} id={id} sosok={lin(t, 0.8, 2.6, 0, 1)} gelisah={false} /></Fokus>;
+const Kamar: React.FC<{ t: number; id: string; sosok?: number; gelisah?: boolean; bangun?: number }> = ({ t, id, sosok = 0, gelisah = true, bangun = 0 }) => {
+  const g = gelisah ? Math.sin(t * 1.7) : 0;
+  const rot = -90 + g * 2;
+  return (
+    <Angin suasana="mencekam">
+      <Backdrop id={id} lx={720} ly={640} r={900} floor={L} tone="bulan" bright={0.7} />
+      <Dinding id={`${id}-d`} h={L} pola="anyaman" o={0.5} />
+      <JendelaMalam id={`${id}-j`} x={720} y={560} w={300} h={340} t={t} sinar={0.9} teralis={3} bulan tengah={false} />
+      {sosok > 0 && <g opacity={sosok}><defs><clipPath id={`${id}-jk`}><rect x={720} y={560} width={300} height={340} /></clipPath></defs><g clipPath={`url(#${id}-jk)`}><Figure kind={MUDA} x={880} y={1040} s={KS * 0.75} dir={-1} pose={{ ...POSE.berdiri, head: 6 }} col="#08060a" /></g></g>}
+      {/* meja kecil + teplok redup di samping dipan: sumber cahaya hangat */}
+      <g fill={INK}><rect x={110} y={L - 230} width={170} height={16} /><rect x={122} y={L - 214} width={12} height={214} /><rect x={256} y={L - 214} width={12} height={214} /></g>
+      <Teplok id={`${id}-tp`} x={195} y={L - 230} s={0.9} t={t} />
+      <Bed x={330} y={L} w={640} />
+      {/* Raka berbaring telentang, kepala di bantal */}
+      {bangun > 0
+        ? <Figure kind="raka" x={570} y={L - 30} s={KS * 0.95} dir={1} pose={{ ...POSE.duduk, lean: -4 + (1 - bangun) * 30, head: -12, aF: [20, 50], aB: [14, 40] }} />
+        : <Figure kind="raka" x={910} y={L - 200} s={KS * 0.95} dir={1} rot={rot} pose={{ ...POSE.berdiri, head: -8 + g * 10, aF: [6, 10], aB: [-4, 8] }} />}
+      {/* selimut menutup badan sampai dada, naik-turun pelan */}
+      <path d={`M ${bangun > 0 ? 650 : 600} ${L - 226 - g * 3 + bangun * 40} C 690 ${L - 250 - g * 4} 830 ${L - 246} 920 ${L - 232} C 960 ${L - 226} 970 ${L - 196} 970 ${L - 170} L 590 ${L - 170} C 582 ${L - 190} 586 ${L - 214} ${bangun > 0 ? 650 : 600} ${L - 226 - g * 3 + bangun * 40} Z`} fill="#1a110b" />
+      <g stroke="#3a2618" strokeWidth={3} fill="none" opacity={0.7}><path d={`M 670 ${L - 236} C 700 ${L - 214} 720 ${L - 196} 740 ${L - 176}`} /><path d={`M 830 ${L - 240} C 850 ${L - 214} 860 ${L - 196} 870 ${L - 176}`} /></g>
+      <rect x={0} y={L} width={1080} height={700} fill={INK} />
+    </Angin>
+  );
+};
+const S27: ShotFn = ({ t, id }) => <Cam z={key(t, [[0, 1.5], [4, 1.7]])} cx={560} cy={1080}><Kamar t={t} id={id} /></Cam>;
+const S28: ShotFn = ({ t, id }) => <Fokus z={key(t, [[0, 1.8], [2, 2.1]])} at={[870, 760]}><Kamar t={t} id={id} sosok={lin(t, 0, 0.5, 0, 1)} gelisah={false} /></Fokus>;
 
 // ---------------------------------------------------------------- 30–35: tetangga di pagar
 const TX = 690, RX2 = 380;
-const Pagar: React.FC<{ t: number; id: string; tp?: Pose; rp?: Pose }> = ({ t, id, tp = { ...POSE.berdiri, head: 10, aF: [50, 50] }, rp = POSE.berdiri }) => (
+const Pagar: React.FC<{ t: number; id: string; tp?: Pose; rp?: Pose; rx?: number }> = ({ t, id, tp = { ...POSE.berdiri, head: 10, aF: [50, 50] }, rp = POSE.berdiri, rx = RX2 }) => (
   <Angin suasana="tenang">
     <LatarDesa id={id} t={t} suasana="senja" />
-    <Bayangan id={`${id}-b1`} lampu={{ x: 1200, y: 900 }} lantai={L} di={RX2}><Figure kind="raka" x={RX2} y={L} s={KS} dir={1} pose={rp} /></Bayangan>
+    <Bayangan id={`${id}-b1`} lampu={{ x: 1200, y: 900 }} lantai={L} di={rx}><Figure kind="raka" x={rx} y={L} s={KS} dir={1} pose={rp} /></Bayangan>
     <Bayangan id={`${id}-b2`} lampu={{ x: 1200, y: 900 }} lantai={L} di={TX}><Figure kind="tetangga" x={TX} y={L} s={KS} dir={-1} pose={tp} /></Bayangan>
     <PagarBambu x={560} y={L} w={520} s={2.4} />
     <Tanah y={L} />
@@ -242,7 +263,7 @@ const kT = (p: Pose) => kp(TX, L, KS, p, 'tetangga', -1);
 const kR2 = (p: Pose) => kp(RX2, L, KS, p, 'raka', 1);
 const TET_TAKUT: Pose = { ...POSE.berdiri, head: 6, lean: -4, aF: [30, 70], aB: [20, 60] };
 const TET_BISIK: Pose = { ...POSE.berdiri, lean: 14, head: 14, aF: [40, 110], aB: [10, 20] };
-const S29: ShotFn = ({ t, id }) => <Cam z={key(t, [[0, 1.05], [4, 1.15]])} cx={540} cy={1000}><Pagar t={t} id={id} rp={gait(t * 3)} /></Cam>;
+const S29: ShotFn = ({ t, id }) => { const w = berjalan(t, [[0, 60], [3.6, RX2]], KS, 'raka'); return <Cam z={key(t, [[0, 1.05], [4, 1.15]])} cx={540} cy={1000}><Pagar t={t} id={id} rx={w.x} rp={w.pose} /></Cam>; };
 const S30: ShotFn = ({ t, id }) => <Fokus z={2.8} at={kT(TET_TAKUT)} ox={-30} oy={60}><Pagar t={t} id={id} tp={TET_TAKUT} /></Fokus>;
 const S31: ShotFn = ({ t, id }) => <Fokus z={3} at={kR2(POSE.berdiri)} ox={30} oy={60}><Pagar t={t} id={id} tp={TET_TAKUT} /></Fokus>;
 const S32: ShotFn = ({ t, id }) => <Fokus z={key(t, [[0, 2], [4, 2.4]])} at={[(TX + RX2) / 2, 900]}><Pagar t={t} id={id} tp={TET_BISIK} rp={{ ...POSE.berdiri, lean: 8 }} /></Fokus>;
@@ -284,12 +305,12 @@ const DiJendela: React.FC<{ t: number; id: string; z: number; at: [number, numbe
     </g>
   </>} />
 );
-const S40: ShotFn = ({ t, id }) => <JalanMalam t={t} id={id} rx={key(t, [[0, 40], [4, 300]])} z={1.15} at={[560, 1020]} jendela={1} />;
+const S40: ShotFn = ({ t, id }) => { const w = berjalan(t, [[0, 40], [4.4, 300]], KS * 0.6, 'raka', { terus: true }); return <JalanMalam t={t} id={id} rx={w.x} rp={w.pose} z={1.15} at={[560, 1020]} jendela={1} />; };
 const S41: ShotFn = ({ t, id }) => <DiJendela t={t} id={id} z={key(t, [[0, 1.8], [4, 2.3]])} at={[JX, JY - 60]} rx={760} />;
 const S42: ShotFn = ({ t, id }) => <DiJendela t={t} id={id} z={6} at={WJ} ox={10} oy={14} rx={760} />;
 const S43: ShotFn = ({ t, id }) => <DiJendela t={t} id={id} z={5.4} at={WJ} ox={-20} oy={-6} rx={760} />;
 const S44: ShotFn = ({ t, id }) => <DiJendela t={t} id={id} z={key(t, [[0, 7], [2.5, 8]])} at={WJ} ox={6} oy={6} rx={760} />;
-const S45: ShotFn = ({ t, id }) => <JalanMalam t={t} id={id} rx={760} lx={1000} z={3} at={kp(760, L, KS * 0.9, POSE.takut, 'raka')} ox={20} oy={60} rp={POSE.takut} pintu={0} jendela={1} />;
+const S45: ShotFn = ({ t, id }) => <DiJendela t={t} id={id} z={key(t, [[0, 2.1], [2.5, 2.3]])} at={[(JX + 760) / 2, JY - 40]} rx={760} rp={{ ...POSE.takut, head: -14 }} />;
 const S46: ShotFn = ({ t, id }) => <DiJendela t={t} id={id} z={key(t, [[0, 2.4], [3, 3]])} at={[JX + 120, JY - 40]} rx={760} rp={POSE.takut} />;
 const S47: ShotFn = ({ t, id }) => <DiJendela t={t} id={id} z={4.4} at={[JX + 20, JY - 20]} rx={760} rp={POSE.takut} tangan={lin(t, 0.3, 2, 0, 1)} />;
 const S48: ShotFn = ({ t, id }) => <DiJendela t={t} id={id} z={7} at={[540, 1105]} rx={760} rp={POSE.takut} tangan={1} susuk={1} />;
@@ -305,8 +326,10 @@ const Kosong: React.FC<{ t: number; id: string; children?: React.ReactNode; core
     <rect x={40} y={420} width={170} height={300} fill="#f2dcae" />
     <g fill={INK}><rect x={34} y={414} width={182} height={12} /><rect x={34} y={714} width={182} height={14} /><rect x={119} y={420} width={10} height={300} /><rect x={40} y={560} width={170} height={8} /></g>
     <path d={`M 40 420 L 210 420 L 900 ${L} L 300 ${L} Z`} fill={`url(#${id}-sb)`} />
-    {/* bekas cermin: bidang dinding lebih terang berbentuk oval */}
-    <ellipse cx={CX} cy={L - 560} rx={150} ry={195} fill="#cfc6b4" opacity={0.18} />
+    {/* bekas cermin: paku dan garis debu berbentuk bingkai oval (bukan bidang terang) */}
+    <ellipse cx={CX} cy={L - 560} rx={150} ry={195} fill="none" stroke="#1a120a" strokeWidth={7} opacity={0.45} />
+    <ellipse cx={CX} cy={L - 560} rx={140} ry={185} fill="none" stroke="#1a120a" strokeWidth={2} opacity={0.3} strokeDasharray="14 10" />
+    <path d={`M ${CX} ${L - 790} L ${CX} ${L - 770}`} stroke={INK} strokeWidth={6} /><circle cx={CX} cy={L - 792} r={6} fill={INK} />
     <g fill={INK}><rect x={560} y={L - 280} width={420} height={22} /><rect x={580} y={L - 258} width={20} height={258} /><rect x={940} y={L - 258} width={20} height={258} /></g>
     <Susuk id={`${id}-su`} x={770} y={L - 288} s={1.4} />
     <Coretan x={640} y={455} baris={['JANGAN BIARKAN DIA', 'MENEMUKAN', 'WAJAH BARUNYA']} s={0.62} o={coret} />
@@ -327,34 +350,110 @@ const S55: ShotFn = ({ t, id }) => <Fokus z={key(t, [[0, 1.9], [3, 2.1]])} at={[
 
 // ---------------------------------------------------------------- 57–61: perempuan muda tanpa bayangan
 const LX = 540;
-const JalanDesa: React.FC<{ t: number; id: string; mx: number; z?: number; at?: [number, number]; senyum?: boolean }> = ({ t, id, mx, z = 1, at = [540, 980] }) => (
+const JalanDesa: React.FC<{ t: number; id: string; mk: [number, number][]; z?: number; at?: [number, number]; senyum?: boolean }> = ({ t, id, mk, z = 1, at = [540, 980] }) => {
+  const w = berjalan(t, mk, KS, MUDA, { terus: true });
+  return (
   <Fokus z={z} at={at}>
     <Desa t={t} id={id} s="mencekam" lampu={false}>
-      <LampuTiang id={`${id}-lt`} x={LX} y={L} s={1.3} t={t} />
-      <Bayangan id={`${id}-b1`} lampu={{ x: LX, y: 700 }} lantai={L} di={200}><Figure kind="petani" x={200} y={L} s={KS * 0.85} dir={1} pose={{ ...POSE.berdiri, head: 6 }} /></Bayangan>
-      <Bayangan id={`${id}-b2`} lampu={{ x: LX, y: 700 }} lantai={L} di={300}><Figure kind="pemuda" x={300} y={L} s={KS * 0.9} dir={1} pose={{ ...POSE.berdiri, lean: -4 }} /></Bayangan>
+      <LampuJalan id={`${id}-lt`} x={LX} y={L} s={1.1} t={t} />
+      <Bayangan id={`${id}-b1`} lampu={{ x: LX + 50, y: L - 550 }} lantai={L} di={200}><Figure kind="petani" x={200} y={L} s={KS * 0.85} dir={1} pose={{ ...POSE.berdiri, head: 6 }} /></Bayangan>
+      <Bayangan id={`${id}-b2`} lampu={{ x: LX + 50, y: L - 550 }} lantai={L} di={300}><Figure kind="pemuda" x={300} y={L} s={KS * 0.9} dir={1} pose={{ ...POSE.berdiri, lean: -4 }} /></Bayangan>
       {/* perempuan muda: tanpa <Bayangan> — tidak ada bayangan di tanah */}
-      <Figure kind={MUDA} x={mx} y={L} s={KS} dir={-1} pose={gait(t * 2.2)} />
+      <Figure kind={MUDA} x={w.x} y={L} s={KS} dir={-1} pose={w.pose} />
     </Desa>
   </Fokus>
+  );
+};
+const S56: ShotFn = ({ t, id }) => <JalanDesa t={t} id={id} mk={[[0, 1060], [6, 700]]} z={1.05} />;
+const S57: ShotFn = ({ t, id }) => <g><JalanDesa t={t} id={id} mk={[[0, 700], [2, 590]]} z={1.2} at={[560, 1000]} /><LabelWaktu teks="TENGAH MALAM" o={lin(t, 0.2, 0.8, 0, 0.9)} /></g>;
+const S58: ShotFn = ({ t, id }) => { const x = 700 - 20 * Math.min(3, t); return <JalanDesa t={t} id={id} mk={[[0, 700], [3, 640]]} z={4} at={kp(x, L, KS, POSE.berdiri, MUDA, -1)} />; };
+const S59: ShotFn = ({ t, id }) => (
+  // close-up: wajah cantik di bawah lampu jalan, senyumnya pelan-pelan melebar terlalu jauh
+  <Angin suasana="mencekam">
+    <Cam z={key(t, [[0, 1.05], [2.4, 1.3]])} cx={560} cy={880}>
+      <Backdrop id={id} lx={160} ly={520} r={950} floor={1600} tone="night" />
+      <LampuJalan id={`${id}-lt`} x={60} y={1060} s={1.1} t={t} />
+      <WajahMuda id={`${id}-wm`} x={570} y={1120} s={3} t={t} cahaya={-1} senyum={lin(t, 0.2, 1.9, 0, 1)} susuk={1} />
+    </Cam>
+  </Angin>
 );
-const S56: ShotFn = ({ t, id }) => <JalanDesa t={t} id={id} mx={key(t, [[0, 1000], [6, 760]])} z={1.05} />;
-const S57: ShotFn = ({ t, id }) => <g><JalanDesa t={t} id={id} mx={key(t, [[0, 760], [2, 700]])} z={1.2} at={[560, 1000]} /><LabelWaktu teks="TENGAH MALAM" o={lin(t, 0.2, 0.8, 0, 0.9)} /></g>;
-const S58: ShotFn = ({ t, id }) => <JalanDesa t={t} id={id} mx={680} z={4} at={kp(680, L, KS, gait(0), MUDA, -1)} />;
-const S59: ShotFn = ({ t, id }) => <JalanDesa t={t} id={id} mx={key(t, [[0, 680], [2, 640]])} z={4.6} at={kp(660, L, KS, gait(0), MUDA, -1)} />;
 const S60: ShotFn = ({ t, id }) => (
   <g>
     <Fokus z={key(t, [[0, 1.6], [4, 1.3]])} at={[560, 1180]}>
-      <JalanDesa t={t} id={id} mx={key(t, [[0, 640], [5, 520]])} />
+      <JalanDesa t={t} id={id} mk={[[0, 640], [5, 400]]} />
     </Fokus>
     <rect width={1080} height={1920} fill="#000" opacity={lin(t, 2.6, 4.2, 0, 1)} />
   </g>
 );
 
 // ---------------------------------------------------------------- jadwal: satu adegan per subtitle
-const DAFTAR: ShotFn[] = [S00, S01, S02, S03, S04, S05, S06, S07, S08, S09, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32, S33, S34, S35, S36, S37, S38, S39, S40, S41, S42, S43, S44, S45, S46, S47, S48, S49, S50, S51, S52, S53, S54, S55, S56, S57, S58, S59, S60];
+
+// ---------------------------------------------------------------- sub-adegan: kalimat panjang dipecah per frasa
+const NENEK: Pose = { ...POSE.duduk, lean: 16, head: 10, aF: [40, 70], aB: [30, 60] };
+const TerasNenek: React.FC<{ t: number; id: string }> = ({ t, id }) => (
+  <Desa t={t} id={id} pan={0} lampu={false} depan={false}>
+    <RumahSarmi id={`${id}-r`} x={260} jendela={0.5} />
+    <Teplok id={`${id}-tp`} x={530} y={L - 200} s={0.8} t={t} />
+    {/* lincak bambu di teras */}
+    <g fill={INK}><rect x={360} y={L - 96} width={200} height={12} /><rect x={368} y={L - 84} width={8} height={84} /><rect x={544} y={L - 84} width={8} height={84} /></g>
+    <Bayangan id={`${id}-b`} lampu={{ x: 530, y: L - 260 }} lantai={L} di={470} dinding={0.8}>
+      <g><Figure kind={TUA} x={470} y={L} s={KS * 0.55} dir={-1} pose={{ ...NENEK, head: 10 + Math.sin(t * 0.8) * 3 }} /><Tongkat x={420} y={L} s={0.55} miring={8} /></g>
+    </Bayangan>
+  </Desa>
+);
+const S00b: ShotFn = ({ t, id }) => <Fokus z={key(t, [[0, 1.8], [1.5, 2.1]])} at={[470, L - 120]} cy={900}><TerasNenek t={t} id={id} /></Fokus>;
+const S00c: ShotFn = ({ t, id }) => {
+  const z = key(t, [[0, 1], [5, 1.12]]);
+  return (
+    <Angin suasana="diam">
+      <Cam z={z} cx={540} cy={900}>
+        <Backdrop id={id} lx={230} ly={700} r={900} floor={1500} />
+        <Dinding id={`${id}-d`} h={1500} pola="anyaman" o={0.35} />
+        <Teplok id={`${id}-tp`} x={170} y={820} s={1.3} t={t} />
+        <WajahTua id={`${id}-wt`} x={590} y={1080} s={2.6} t={t} cahaya={-1} rapi />
+      </Cam>
+    </Angin>
+  );
+};
+const S03a: ShotFn = ({ t, id }) => {
+  // tangannya yang halus terulur membesarkan sumbu teplok: kulit kencang tertimpa cahaya
+  const p: Pose = { ...BERDIRI_ANGGUN, head: -4, aF: [lin(t, 0, 1.4, 20, 78), lin(t, 0, 1.4, 30, 70)] };
+  return <DiPintu t={t} id={id} z={key(t, [[0, 2.6], [2.8, 2.9]])} at={kp(560, L, KS, p, MUDA)} ox={120} oy={70} pose={p} />;
+};
+const S05a: ShotFn = ({ t, id }) => <Gunjing t={t} id={id} z={key(t, [[0, 2.3], [2, 2.5]])} at={[545, 960]} />;
+const S06a: ShotFn = ({ t, id }) => <Gunjing t={t} id={id} z={1.7} at={[700, 1040]} />;
+const S10b: ShotFn = ({ t, id }) => {
+  const k = kp(560, L, KS, BERDIRI_ANGGUN, MUDA);
+  return (
+    <DiPintu t={t} id={id} z={key(t, [[0, 6], [2.6, 7]])} at={k} ox={20} oy={10}>
+      <Susuk id={`${id}-su`} x={k[0] + 28} y={k[1] + 16} s={0.5} pendar={0.6 + 0.4 * Math.sin(t * 4)} />
+    </DiPintu>
+  );
+};
+const S21b: ShotFn = ({ t, id }) => <Fokus z={key(t, [[0, 4.8], [5, 5.4]])} at={kp(SX, L, KS, CABUT, MUDA, 1)} ox={30} oy={20}><RuangTengah t={t} id={id} sp={CABUT} susukDiPipi={lin(t, 0.4, 3.5, 0.2, 1)} /></Fokus>;
+const S27a: ShotFn = ({ t, id }) => (
+  <Cam z={key(t, [[0, 1.1], [2.4, 1.2]])} cx={540} cy={950}>
+    <Desa t={t} id={id} pan={0} s="mencekam">
+      <RumahLimasan id={`${id}-rk`} x={260} y={L} s={1.3} nyala={lin(t, 1, 2, 1, 0.15)} />
+    </Desa>
+  </Cam>
+);
+const S28a: ShotFn = ({ t, id }) => <Fokus z={key(t, [[0, 1.7], [3, 1.9]])} at={[700, L - 320]}><Kamar t={t} id={id} gelisah={false} bangun={1} /></Fokus>;
+const S34b: ShotFn = ({ t, id }) => <Cam z={key(t, [[0, 1.2], [3.5, 1.35]])} cx={560} cy={940}><RuangTengah t={t} id={id} sp={SARMI_RIAS} rx={-400} makhluk={lin(t, 0.3, 1.6, 0, 1)} /></Cam>;
+const S37b: ShotFn = ({ t, id }) => (
+  <Fokus z={key(t, [[0, 3], [5, 3.6]])} at={[500, L - 170]} oy={40}>
+    <RumahDukun t={t} id={id} rp={RAKA_SILA} />
+    <Susuk id={`${id}-su`} x={500} y={L - 40} s={1.2} pendar={0.7 + 0.3 * Math.sin(t * 3)} />
+  </Fokus>
+);
+type Entri = ShotFn | [number, ShotFn][];
+const DAFTAR: Entri[] = [[[0, S00], [4.1, S00b], [5.6, S00c]], S01, S02, [[0, S03a], [18.85, S03]], S04, [[0, S05a], [27.5, S05]], [[0, S06a], [31.9, S06]], S07, S08, S09, [[0, S10], [47.0, S10b]], S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, [[0, S21], [89.0, S21b]], S22, S23, S24, S25, S26, [[0, S27a], [109.7, S27]], [[0, S28a], [116.6, S28]], S29, S30, S31, S32, S33, [[0, S34], [139.5, S34b]], S35, S36, [[0, S37], [154.4, S37b]], S38, S39, S40, S41, S42, S43, S44, S45, S46, S47, S48, S49, S50, S51, S52, S53, S54, S55, S56, S57, S58, S59, S60];
 const SB = subs as [number, number, string][];
 export const DURASI = Math.round((SB[SB.length - 1][1] + 1.2) * 100) / 100;
 export const BATAS = [0, ...SB.slice(1).map((s, i) => Math.round(((SB[i][1] + s[0]) / 2) * 100) / 100), DURASI];
-export const SHOTS: Shot[] = DAFTAR.map((S, i) => [BATAS[i], BATAS[i + 1], S]);
+export const SHOTS: Shot[] = DAFTAR.flatMap((E, i): Shot[] => {
+  if (typeof E === 'function') return [[BATAS[i], BATAS[i + 1], E]];
+  const awal = E.map(([m], k) => (k === 0 ? BATAS[i] : m));
+  return E.map(([, S], k) => [awal[k], k + 1 < E.length ? awal[k + 1] : BATAS[i + 1], S] as Shot);
+});
 void Glow; void KursiMakan;

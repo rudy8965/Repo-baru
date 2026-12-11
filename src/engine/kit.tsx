@@ -6,6 +6,8 @@ export const W = 1080;
 export const H = 1920;
 export const FPS = 60;
 export const INK = '#170c06';
+/** hitam pekat untuk tokoh (lebih gelap dari properti, supaya siluet karakter tegas) */
+export const HITAM = '#030100';
 
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const ease = (t: number) => Easing.inOut(Easing.cubic)(clamp(t));
@@ -80,7 +82,7 @@ export const Grain: React.FC<{ id: string; dark?: number; w?: number; h?: number
       <defs>
         <filter id={`${id}-gr`} x="0" y="0" width="100%" height="100%">
           <feTurbulence type="fractalNoise" baseFrequency="0.85 0.35" numOctaves={2} seed={Math.floor(f / 2) % 7} />
-          <feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.07  0 0 0 0 0.03  0 0 0 0.55 -0.12" />
+          <feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.07  0 0 0 0 0.03  0 0 0 0.4 -0.1" />
         </filter>
         <radialGradient id={`${id}-vg`} cx="0.5" cy="0.36" r="0.75">
           <stop offset="0.45" stopColor="#000" stopOpacity="0" />
@@ -193,6 +195,72 @@ export const gait = (ph: number, run = 0): Pose => {
   };
 };
 
+/**
+ * Jalan natural: tumit mendarat dengan lutut hampir lurus, lutut menekuk saat kaki berayun ke depan,
+ * pinggul naik-turun dari geometri kaki, badan sedikit bergoyang, kepala menahan stabil, lengan berayun
+ * berlawanan dengan siku menekuk halus. kain = langkah perempuan berkain (lebih pendek, lengan lebih rapat).
+ */
+export const jalan = (ph: number, o: { kain?: boolean; lelah?: number; A?: number } = {}): Pose => {
+  const A = o.A ?? (o.kain ? 17 : 23);
+  const kA = A / (o.kain ? 17 : 23); // langkah pendek = lutut & lengan ikut lebih kecil
+  const D = 45 * Math.sin((A * Math.PI) / 180); // jangkauan telapak dari bawah pinggul
+  const sm = (f: number) => f * f * (3 - 2 * f);
+  // satu kaki: 60% siklus menapak (telapak bergerak lurus & rata ke belakang -> tidak meluncur), 40% mengayun ke depan
+  const kaki = (u0: number): [number, number, number] => {
+    const u = ((u0 % 1) + 1) % 1;
+    if (u < 0.6) {
+      const f = u / 0.6, off = D * (1 - 2 * f);
+      return [(Math.asin(off / 45) * 180) / Math.PI, 3 + 9 * Math.sin(Math.PI * Math.min(1, f * 2.2)) * 0.6, off];
+    }
+    const f = (u - 0.6) / 0.4, off = -D + 2 * D * sm(f);
+    return [(Math.asin(off / 45) * 180) / Math.PI + Math.sin(Math.PI * f) * 6 * kA, 4 + (o.kain ? 24 : 32) * (0.45 + 0.55 * kA) * Math.pow(Math.sin(Math.PI * f), 2), off];
+  };
+  const u = ph / (Math.PI * 2);
+  const F = kaki(u), B = kaki(u + 0.5);
+  const lengan = (o.kain ? 14 : 20) * (0.5 + 0.5 * kA);
+  const bob = Math.cos(ph * 2);
+  return {
+    lean: 4 + (o.lelah ?? 0) * 8 + bob * 0.6,
+    head: 1 - bob * 0.9 + (o.lelah ?? 0) * 6,
+    // lengan berayun berlawanan dengan kaki di sisinya, siku menekuk saat ke depan
+    aF: [(B[2] / D) * lengan + 2, 12 + Math.max(0, B[2] / D) * 16],
+    aB: [(F[2] / D) * lengan + 2, 12 + Math.max(0, F[2] / D) * 16],
+    lF: [F[0], F[1]],
+    lB: [B[0], B[1]],
+  };
+};
+/** jarak tempuh satu siklus jalan (2 langkah) dalam satuan tokoh */
+export const langkahSiklus = (kain = false) => 4 * 46 * Math.sin(((kain ? 17 : 23) * Math.PI) / 180);
+/**
+ * Tokoh berjalan mengikuti posisi x(t) dari kunci [[detik, x], ...]: fase langkah dihitung dari jarak tempuh
+ * (kaki tidak meluncur), mulai/berhenti dicampur halus dengan pose berdiri sesuai kecepatan.
+ */
+const keyLin = (t: number, keys: [number, number][]) => {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) return keys[i - 1][1] + (keys[i][1] - keys[i - 1][1]) * ((t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0] || 1));
+  return keys[keys.length - 1][1];
+};
+export const berjalan = (t: number, keys: [number, number][], s: number, kind: NamaPreset | Rupa, o: { kain?: boolean; diam?: Pose; lelah?: number; terus?: boolean } = {}) => {
+  const kx = o.terus ? keyLin : key; // terus = langkah tetap (tidak mulai/berhenti di dalam shot)
+  const R: Rupa = typeof kind === 'string' ? PRESET[kind] : kind;
+  const kain = o.kain ?? (R.bawah === 'kain' || R.bawah === 'daster');
+  const sk = s * (R.tinggi ?? 1);
+  const x = kx(t, keys);
+  // panjang langkah menyesuaikan kecepatan rata-rata (irama ±1-2 langkah/detik); fase dari jarak tempuh -> kaki tidak meluncur
+  const T = keys[keys.length - 1][0] - keys[0][0] || 1;
+  const vRata = Math.abs(keys[keys.length - 1][1] - keys[0][1]) / T / sk;
+  const irama = Math.min(0.95, Math.max(0.5, 0.42 + vRata / 110));
+  const Amax = kain ? 17 : 23;
+  const A = Math.min(Amax, Math.max(9, (Math.asin(Math.min(1, (vRata / irama) * 0.6 / 90)) * 180) / Math.PI));
+  const siklus = (2 * 45 * Math.sin((A * Math.PI) / 180)) / 0.6; // jarak tempuh badan per siklus = sapuan telapak saat menapak
+  const jarak = Math.abs(x - keys[0][1]) + (o.terus ? 10 * sk : 0);
+  const ph = (jarak / (siklus * sk)) * Math.PI * 2;
+  const v = o.terus ? 99 : Math.abs(key(t + 0.06, keys) - key(t - 0.06, keys)) / 0.12 / (s * (R.tinggi ?? 1)); // satuan tokoh/detik
+  const k = Math.min(1, v / 8);
+  const pose = mixPose(o.diam ?? POSE.berdiri, jalan(ph, { kain, lelah: o.lelah, A }), k * k * (3 - 2 * k));
+  return { x, pose };
+};
+
 const rad = (d: number) => (d * Math.PI) / 180;
 type V = [number, number];
 const hull = (pts: V[]): V[] => {
@@ -284,7 +352,7 @@ export const Figure: React.FC<{
   wajahO?: number; // kekuatan wajah pucat (bawaan 0.55)
   luka?: number; // 0..1 keriput dan luka kecil di wajah pucat
   senyum?: number; // 0..1 senyum tipis pada wajah pucat
-}> = ({ x, y, s: s0, dir = 1, pose: pose0, kind, col = INK, hold, holdBack, opacity = 1, rot = 0, siluet = false, wajah, wajahO = 0.55, senyum = 0, luka = 0 }) => {
+}> = ({ x, y, s: s0, dir = 1, pose: pose0, kind, col = HITAM, hold, holdBack, opacity = 1, rot = 0, siluet = false, wajah, wajahO = 0.55, senyum = 0, luka = 0 }) => {
   const R: Rupa = typeof kind === 'string' ? PRESET[kind] : kind;
   const tg = R.tinggi ?? 1, gm = R.gemuk ?? 1, bk = R.bungkuk ?? 0;
   const s = s0 * tg;
