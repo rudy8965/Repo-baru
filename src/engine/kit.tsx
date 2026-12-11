@@ -220,7 +220,8 @@ const smooth = (pts: V[]) => {
 /** Rupa tokoh: bentuk badan, rambut/penutup kepala, pakaian, ukuran. */
 export type Rupa = {
   badan: 'perempuan' | 'laki';
-  rambut: 'sanggul' | 'terurai' | 'kerudung' | 'kuncir' | 'pendek' | 'peci' | 'caping' | 'botak';
+  rambut: 'sanggul' | 'terurai' | 'kerudung' | 'kuncir' | 'pendek' | 'peci' | 'caping' | 'botak' | 'blangkon';
+  warnaRambut?: string; // rambut berwarna (mis. putih uban) — selain itu ikut warna siluet
   bawah: 'kain' | 'sarung' | 'daster' | 'celana';
   atasan?: 'kebaya' | 'kemeja' | 'kaos';
   tinggi?: number; // 1 = dewasa; anak ±0.62
@@ -260,6 +261,11 @@ export const PRESET = {
   ningsih: { badan: 'perempuan', rambut: 'sanggul', bawah: 'kain', atasan: 'kebaya', gemuk: 0.95 },
   wiryo: { badan: 'laki', rambut: 'peci', bawah: 'sarung', atasan: 'kemeja', gemuk: 0.8, tinggi: 1.05, leher: 1.5, peciTinggi: 3, kepalaBesar: 1.2 },
   kakekWiryo: { badan: 'laki', rambut: 'peci', bawah: 'sarung', atasan: 'kemeja', tinggi: 0.95, gemuk: 0.82, bungkuk: 12, leher: 0.6, peciTinggi: 1.4, jenggot: true, kacamata: true, sarungKotak: true, koko: true },
+  sarmiMuda: { badan: 'perempuan', rambut: 'sanggul', konde: 'belakang', bawah: 'kain', atasan: 'kebaya', tinggi: 1.02, gemuk: 0.9, leher: 1.2 },
+  sarmiTua: { badan: 'perempuan', rambut: 'terurai', warnaRambut: '#26231f', bawah: 'kain', atasan: 'kebaya', tinggi: 0.95, gemuk: 0.85, bungkuk: 14 },
+  raka: { badan: 'laki', rambut: 'pendek', bawah: 'celana', atasan: 'kaos', tinggi: 0.82, gemuk: 0.85 },
+  tetangga: { badan: 'perempuan', rambut: 'kerudung', bawah: 'kain', atasan: 'kebaya', tinggi: 0.96, gemuk: 1.1, bungkuk: 4 },
+  dukun: { badan: 'laki', rambut: 'blangkon', bawah: 'sarung', atasan: 'kemeja', tinggi: 0.97, gemuk: 0.9, bungkuk: 8, jenggot: true, koko: true },
   jatmiko: { badan: 'laki', rambut: 'peci', bawah: 'celana', atasan: 'kemeja', gemuk: 1.12, bungkuk: 4 },
   tuyul: { badan: 'laki', rambut: 'botak', bawah: 'celana', atasan: 'kaos', tinggi: 0.52, gemuk: 0.85, kepalaBesar: 1.6, telinga: true },
 } satisfies Record<string, Rupa>;
@@ -275,8 +281,10 @@ export const Figure: React.FC<{
   rot?: number; // putar seluruh tokoh di titik kaki (mis. 90 = rebah)
   siluet?: boolean; // semua bagian satu warna (untuk bayangan di dinding), selendang tidak putih
   wajah?: string; // warna wajah pucat (hantu); kosong = siluet biasa
+  wajahO?: number; // kekuatan wajah pucat (bawaan 0.55)
+  luka?: number; // 0..1 keriput dan luka kecil di wajah pucat
   senyum?: number; // 0..1 senyum tipis pada wajah pucat
-}> = ({ x, y, s: s0, dir = 1, pose: pose0, kind, col = INK, hold, holdBack, opacity = 1, rot = 0, siluet = false, wajah, senyum = 0 }) => {
+}> = ({ x, y, s: s0, dir = 1, pose: pose0, kind, col = INK, hold, holdBack, opacity = 1, rot = 0, siluet = false, wajah, wajahO = 0.55, senyum = 0, luka = 0 }) => {
   const R: Rupa = typeof kind === 'string' ? PRESET[kind] : kind;
   const tg = R.tinggi ?? 1, gm = R.gemuk ?? 1, bk = R.bungkuk ?? 0;
   const s = s0 * tg;
@@ -367,6 +375,10 @@ export const Figure: React.FC<{
       case 'pendek': return <path d={rambutLaki} />;
       case 'peci': return <><path d={rambutLaki} /><path d={poly([hp(-6.4, 3.4), hp(6.4, 3.4), hp(5.8, 7.6 + (R.peciTinggi ?? 0)), hp(-5.8, 7.6 + (R.peciTinggi ?? 0))])} /></>;
       case 'caping': return <path d={poly([hp(-15, 3.4), hp(15, 3.4), hp(0, 12)])} />;
+      case 'blangkon': return <><path d={rambutLaki} />
+        <path d={smooth([hp(-7.2, 1.6), hp(-6.4, 6.6), hp(0, 8.4), hp(6.2, 6), hp(6.6, 2.2), hp(0, 3.2)])} />
+        <ellipse cx={hp(-8.2, -0.6)[0]} cy={hp(-8.2, -0.6)[1]} rx={3} ry={3.4} />
+        <path d={poly([hp(-7.6, -2.4), hp(-11.4, -6.4), hp(-9.4, -6.6), hp(-6.6, -3.4)])} /></>;
       default: return null;
     }
   })();
@@ -375,15 +387,19 @@ export const Figure: React.FC<{
       {/* kepala: tengkorak + dagu sedikit menonjol ke depan */}
       <ellipse cx={C[0]} cy={C[1]} rx={6.4} ry={7} transform={`rotate(${pose.lean + pose.head} ${C[0]} ${C[1]})`} />
       <ellipse cx={C[0] + Math.cos(HA) * 3.2 - hUp[0] * 3.4} cy={C[1] + Math.sin(HA) * 3.2 - hUp[1] * 3.4} rx={3.4} ry={3.2} />
-      {rambut}
+      {R.warnaRambut && !siluet ? <g fill={R.warnaRambut} stroke={R.warnaRambut}>{rambut}</g> : rambut}
       {wajah && (
         // wajah pucat samar: oval putih kebiruan di sisi depan kepala, mata cekung gelap, senyum tipis; tepi dikaburkan
         <g stroke="none" filter={`url(#${fid})`}>
           <defs><filter id={fid} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation={0.55} /></filter></defs>
-          <ellipse cx={hp(1.4, -0.4)[0]} cy={hp(1.4, -0.4)[1]} rx={6.6} ry={7.6} transform={`rotate(${pose.lean + pose.head} ${hp(1.4, -0.4)[0]} ${hp(1.4, -0.4)[1]})`} fill={wajah} opacity={0.12} />
-          <ellipse cx={hp(1.8, -0.6)[0]} cy={hp(1.8, -0.6)[1]} rx={4.6} ry={6} transform={`rotate(${pose.lean + pose.head} ${hp(1.8, -0.6)[0]} ${hp(1.8, -0.6)[1]})`} fill={wajah} opacity={0.55} />
+          <ellipse cx={hp(1.4, -0.4)[0]} cy={hp(1.4, -0.4)[1]} rx={6.6} ry={7.6} transform={`rotate(${pose.lean + pose.head} ${hp(1.4, -0.4)[0]} ${hp(1.4, -0.4)[1]})`} fill={wajah} opacity={0.12 * wajahO / 0.55} />
+          <ellipse cx={hp(1.8, -0.6)[0]} cy={hp(1.8, -0.6)[1]} rx={4.6} ry={6} transform={`rotate(${pose.lean + pose.head} ${hp(1.8, -0.6)[0]} ${hp(1.8, -0.6)[1]})`} fill={wajah} opacity={wajahO} />
           <ellipse cx={hp(3.6, 1.4)[0]} cy={hp(3.6, 1.4)[1]} rx={0.8} ry={1.1} fill={col} opacity={0.5} />
           <ellipse cx={hp(0.6, 1.4)[0]} cy={hp(0.6, 1.4)[1]} rx={0.65} ry={0.9} fill={col} opacity={0.4} />
+          {luka > 0 && <g fill={col} stroke={col} strokeWidth={0.28} opacity={0.75 * luka}>
+            {[[2.6, 3.2, 1.6], [4.6, -0.4, 1.4], [1.2, -3.8, 1.8], [3.4, -5.6, 1.2], [0.4, 1.8, 1.2]].map(([a, b, l], i) => <path key={`k${i}`} d={`M ${hp(a, b)[0]} ${hp(a, b)[1]} l ${l} ${0.35}`} fill="none" />)}
+            {[[3.2, 0.6], [1.6, -1.6], [4.2, -3.2], [2.2, 4.2], [0.8, -6], [5.2, 1.8], [2.8, -2.4]].map(([a, b], i) => <circle key={`l${i}`} cx={hp(a, b)[0]} cy={hp(a, b)[1]} r={0.38 + (i % 3) * 0.12} stroke="none" />)}
+          </g>}
           {senyum > 0 && <path d={`M ${hp(0.4, -2.6)[0]} ${hp(0.4, -2.6)[1]} Q ${hp(2.6, -2.6 - senyum * 1.6)[0]} ${hp(2.6, -2.6 - senyum * 1.6)[1]} ${hp(5, -2.2)[0]} ${hp(5, -2.2)[1]}`} stroke={col} strokeWidth={0.45} fill="none" opacity={senyum * 0.7} />}
         </g>
       )}

@@ -1,0 +1,74 @@
+# SUSUK MBAH — naskah voice over (arboTTS). Satu baris = satu subtitle. | = pindah baris subtitle.
+!suara narator = gemini, Zephyr;sebagai wanita Indonesia yang bercerita secara natural dan luwes, seolah ia sendiri berada di desa itu dan menyaksikan kejadiannya, bukan membaca naskah. Ekspresinya mengikuti cerita: takut, tegang, berbisik, merinding, dengan jeda dramatis, 1.0, 0, 0.1
+!suara raka    = gemini, Puck;sebagai remaja laki-laki desa yang polos dan penasaran, 1.0, 0, 0
+!suara ibu     = gemini, Kore;sebagai ibu desa Jawa yang tegas dan khawatir, 1.0, 0, 0
+!suara mbah    = gemini, Gacrux;sebagai nenek Jawa tua yang lembut dan sedikit menyeramkan dengan logat Jawa halus, 1.0, 0, 0.1
+!suara tetangga = gemini, Achernar;sebagai perempuan desa paruh baya yang ketakutan, 1.0, 0, 0
+!suara dukun   = gemini, Algenib;sebagai dukun Jawa tua bersuara serak dan berat, 1.0, 0, 0.08
+
+@narator [misterius]: Di sebuah desa, hiduplah seorang nenek|yang wajahnya tidak pernah berubah sejak puluhan tahun lalu.
+@narator [berbisik]: Namanya Mbah Sarmi.
+@narator [misterius]: Usianya hampir delapan puluh tahun.
+@narator [misterius]: Namun kulitnya masih kencang,|rambutnya masih hitam,
+@narator [merinding]: dan wajahnya terlihat seperti|perempuan berusia tiga puluh tahun.
+@narator [berbisik]: Orang-orang desa percaya,|Mbah Sarmi memakai susuk.
+@narator [misterius tegang]: Tetapi tidak ada yang tahu, apa yang harus|ia lakukan untuk mempertahankan kecantikannya.
+@raka: "Bu, kenapa wajah Mbah Sarmi|nggak pernah tua?"
+@ibu: "Jangan sembarangan membicarakan Mbah Sarmi.|Apalagi kalau sudah malam."
+@raka: "Memangnya kenapa, Bu?"
+@ibu [berbisik]: "Konon, ada sesuatu|yang ditanam di wajahnya."
+@ibu [berbisik]: "Dan selama benda itu masih ada,|dia tidak akan pernah menua."
+@narator [pelan]: Raka tidak percaya.
+@narator [tegang]: Sampai suatu malam, ia diminta ibunya|mengantarkan makanan ke rumah Mbah Sarmi.
+@narator [berbisik takut]: Rumah itu gelap.
+@narator [berbisik takut]: Pintu depannya terbuka sedikit.
+@raka: "Mbah... ini Raka. Saya disuruh Ibu|mengantarkan makanan."
+@mbah: "Masuk, Le. Mbah sudah menunggumu."
+@narator [berbisik]: Raka masuk.
+@narator [tegang pelan]: Di ruang tengah, Mbah Sarmi sedang duduk|di depan cermin tua.
+@narator [takut]: Namun ada sesuatu|yang membuat Raka merinding.
+@narator [berbisik takut]: Mbah Sarmi sedang mengeluarkan benda kecil|berwarna hitam dari bagian pipinya.
+@raka [takut]: "Mbah... itu apa?"
+@mbah [teriak berat]: "JANGAN LIHAT!"
+@narator [tegang cepat]: Mbah Sarmi segera menutup wajahnya.
+@narator [merinding]: Kemudian ia tersenyum kembali|seolah tidak terjadi apa-apa.
+@mbah: "Kamu pulang saja, Le. Jangan ceritakan|apa yang kamu lihat malam ini."
+@jeda 0.6
+@narator [pelan]: Sejak malam itu,|Raka mulai mengalami mimpi buruk.
+@narator [berbisik takut]: Setiap tengah malam, ia selalu mendengar|suara perempuan tertawa dari luar jendela.
+@narator [misterius]: Sampai akhirnya, ia bertemu seorang tetangga|yang dulu pernah menjadi pembantu Mbah Sarmi.
+@tetangga [takut]: "Kamu sudah masuk ke rumah itu?"
+@raka: "Sudah. Memangnya kenapa?"
+@tetangga [berbisik]: "Kalau kamu melihat wajah asli Mbah Sarmi,|sebaiknya jangan pernah kembali."
+@raka: "Kenapa?"
+@tetangga: "Karena susuk itu bukan sekadar membuatnya cantik.|Ada sesuatu yang ikut hidup di dalam tubuhnya."
+@jeda 0.4
+@narator [misterius]: Raka akhirnya menemui seorang dukun tua|yang pernah mengenal Mbah Sarmi.
+@raka: "Mbah, sebenarnya apa yang ada|di wajah Mbah Sarmi?"
+@dukun [serak]: "Itu bukan susuk biasa, Nak. Benda itu sudah|menyatu dengan sesuatu yang bukan manusia."
+@raka [takut]: "Kalau susuknya dilepas,|apa yang terjadi?"
+@dukun [serak pelan]: "Wajah aslinya akan kembali. Tapi yang paling|mengerikan bukan wajahnya."
+@jeda 0.8
+@narator [tegang]: Malam berikutnya, Raka kembali|melewati rumah Mbah Sarmi.
+@narator [berbisik takut]: Ia melihat seorang perempuan tua|berdiri di depan jendela.
+@narator [berbisik merinding]: Kulitnya keriput.
+@narator [berbisik merinding]: Rambutnya putih.
+@narator [takut]: Dan wajahnya dipenuhi luka kecil.
+@raka [berbisik]: "Mbah Sarmi...?"
+@mbah [berat]: "Raka... kamu sudah melihat wajah Mbah."
+@narator [tegang berbisik]: Perempuan itu perlahan mengangkat tangannya.
+@narator [merinding]: Di telapak tangannya terdapat|sebuah benda kecil berwarna hitam.
+@mbah [menangis]: "Mbah sudah terlalu lama memakainya.|Sekarang... dia tidak mau pergi."
+@jeda 1.0
+@narator [dingin]: Keesokan paginya,|rumah Mbah Sarmi ditemukan kosong.
+@narator [dingin]: Tidak ada Mbah Sarmi.
+@narator [dingin]: Tidak ada cermin tua.
+@narator [dingin pelan]: Hanya ada satu benda kecil|berwarna hitam di atas meja.
+@narator [dingin]: Dan sebuah tulisan di dinding.
+@narator [berbisik dingin]: "JANGAN BIARKAN DIA|MENEMUKAN WAJAH BARUNYA."
+@jeda 0.6
+@narator [misterius dingin]: Sejak saat itu, warga desa sering melihat|seorang perempuan muda berjalan di jalan desa
+@narator [berbisik]: saat tengah malam.
+@narator [pelan merinding]: Wajahnya sangat cantik.
+@narator [berbisik tegang]: Tetapi setiap kali tersenyum...
+@narator [berbisik dingin]: Tidak pernah terlihat bayangan di belakangnya.

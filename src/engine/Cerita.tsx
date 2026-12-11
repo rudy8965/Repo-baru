@@ -82,8 +82,28 @@ const Subtitle: React.FC<{ subs: Sub[] }> = ({ subs }) => {
   const s = subs.find(([a, b]) => t >= a - 0.05 && t <= b + 0.2);
   if (!s) return null;
   const [a, b, txt, who, dim] = s;
-  const o = Math.min(lin(t, a - 0.05, a + 0.2, 0, 1), lin(t, b - 0.05, b + 0.2, 1, 0)) * (dim ?? 1);
-  const lines = bagiBaris(txt);
+  let o = Math.min(lin(t, a - 0.05, a + 0.2, 0, 1), lin(t, b - 0.05, b + 0.2, 1, 0)) * (dim ?? 1);
+  let lines = bagiBaris(txt);
+  if (lines.some((l) => l.length > 44)) {
+    // terlalu panjang untuk 2 baris: bungkus ulang lalu tampilkan bergantian per 2 baris, waktunya sebanding panjang teks
+    const kata = txt.replace(/\|/g, ' ').split(/\s+/);
+    const baris: string[] = [];
+    for (const k of kata) {
+      if (baris.length && (baris[baris.length - 1] + ' ' + k).length <= 38) baris[baris.length - 1] += ' ' + k;
+      else baris.push(k);
+    }
+    const hal: string[][] = [];
+    for (let i = 0; i < baris.length; i += 2) hal.push(baris.slice(i, i + 2));
+    const pj = hal.map((h) => h.join(' ').length), tot = pj.reduce((x, y) => x + y, 0);
+    let acc = a, idx = 0;
+    for (let i = 0; i < hal.length; i++) {
+      const akhir = acc + ((b - a) * pj[i]) / tot;
+      if (t < akhir || i === hal.length - 1) { idx = i; break; }
+      acc = akhir;
+    }
+    if (idx > 0) o = Math.min(lin(t, acc - 0.02, acc + 0.15, 0, 1), lin(t, b - 0.05, b + 0.2, 1, 0)) * (dim ?? 1);
+    lines = hal[idx];
+  }
   const lh = 63;
   const last = 1458;
   return (

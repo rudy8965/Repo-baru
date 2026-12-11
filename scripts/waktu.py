@@ -42,7 +42,10 @@ def norm(w):
 def pakai_whisper(audio, rows):
     from faster_whisper import WhisperModel  # noqa
     model = WhisperModel('small', device='cpu', compute_type='int8')
-    segs, _ = model.transcribe(audio, language='id', word_timestamps=True, vad_filter=True)
+    import numpy as np
+    pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', audio, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True, check=True).stdout
+    sinyal = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768  # array langsung: tidak bergantung pada versi PyAV
+    segs, _ = model.transcribe(sinyal, language='id', word_timestamps=True, vad_filter=True)
     words = [(norm(w.word), w.start, w.end) for s in segs for w in s.words if norm(w.word)]
     if not words:
         raise RuntimeError('whisper tidak mendengar kata apa pun')
