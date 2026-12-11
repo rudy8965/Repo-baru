@@ -1,0 +1,31 @@
+name: suara-voxcpm
+# Contoh suara VoxCPM2 di mesin GitHub (16 GB RAM). Berjalan saat push ke cabang suara/**,
+# hasilnya di-commit balik ke cabang yang sama (folder suara-contoh/) supaya bisa diambil.
+on:
+  push:
+    branches: ['suara/**']
+    paths: ['scripts/voxcpm_contoh.py', '.github/workflows/suara-voxcpm.yml']
+permissions:
+  contents: write
+jobs:
+  contoh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Pasang
+        run: |
+          pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install voxcpm soundfile
+      - name: Buat contoh suara
+        env: { HF_HUB_DISABLE_PROGRESS_BARS: '1' }
+        run: python scripts/voxcpm_contoh.py
+      - name: Simpan ke cabang
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add suara-contoh
+          git commit -m "Contoh suara VoxCPM2"
+          git push
