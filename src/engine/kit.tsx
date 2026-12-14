@@ -580,10 +580,38 @@ export const Gunting: React.FC<{ s?: number; glint?: number }> = ({ s = 1, glint
  * - Bayangan dinding (opsional, untuk dalam ruangan): bentuk tokoh diperbesar dari titik lampu, kabur, terpotong di garis lantai.
  * Elemen aslinya digambar di atas bayangan.
  */
+/**
+ * Garis cahaya tepi (rim light): sisi siluet yang menghadap lampu tersorot tipis hangat, supaya tokoh hitam
+ * terpisah dari latar gelap. pusat = titik tengah tokoh, lampu = sumber cahaya (koordinat adegan).
+ */
+export const TepiCahaya: React.FC<{ id: string; lampu: { x: number; y: number }; pusat: [number, number]; kuat?: number; warna?: string; tebal?: number; children: React.ReactNode }> = ({ id, lampu, pusat, kuat = 1, warna = '#ffc27a', tebal = 3.2, children }) => {
+  const dx = lampu.x - pusat[0], dy = lampu.y - pusat[1], d = Math.hypot(dx, dy) || 1;
+  const ox = (dx / d) * tebal, oy = (dy / d) * tebal;
+  return (
+    <g>
+      <defs>
+        <filter id={`${id}-f`} x="-20%" y="-20%" width="140%" height="140%">
+          <feFlood floodColor={warna} />
+          <feComposite in2="SourceAlpha" operator="in" />
+          <feGaussianBlur stdDeviation={0.8} />
+        </filter>
+        <filter id={`${id}-h`} x="-40%" y="-40%" width="180%" height="180%">
+          <feFlood floodColor={warna} />
+          <feComposite in2="SourceAlpha" operator="in" />
+          <feGaussianBlur stdDeviation={7} />
+        </filter>
+      </defs>
+      <g opacity={0.22 * kuat} filter={`url(#${id}-h)`} transform={`translate(${ox * 1.5} ${oy * 1.5})`}>{children}</g>
+      <g opacity={0.85 * kuat} filter={`url(#${id}-f)`} transform={`translate(${ox} ${oy})`}>{children}</g>
+      {children}
+    </g>
+  );
+};
+
 export const Bayangan: React.FC<{
   id: string; lampu: { x: number; y: number }; lantai: number; di: number;
-  dinding?: number; kuatLantai?: number; kuatDinding?: number; children: React.ReactNode;
-}> = ({ id, lampu, lantai, di, dinding, kuatLantai = 0.6, kuatDinding = 0.32, children }) => {
+  dinding?: number; kuatLantai?: number; kuatDinding?: number; tepi?: number; children: React.ReactNode;
+}> = ({ id, lampu, lantai, di, dinding, kuatLantai = 0.6, kuatDinding = 0.32, tepi = 1, children }) => {
   const H = Math.max(80, lantai - lampu.y);
   const kx = Math.max(-2.6, Math.min(2.6, ((di - lampu.x) / H) * 1.1));
   const ky = 0.16;
@@ -609,7 +637,7 @@ export const Bayangan: React.FC<{
       <g clipPath={`url(#${id}-cf)`} opacity={kuatLantai}>
         <g filter={`url(#${id}-bl)`}><g transform={`matrix(1 0 ${-kx} ${-ky} ${kx * lantai} ${(1 + ky) * lantai})`}>{children}</g></g>
       </g>
-      {children}
+      {tepi > 0 ? <TepiCahaya id={`${id}-tc`} lampu={lampu} pusat={[di, lantai - 220]} kuat={tepi}>{children}</TepiCahaya> : children}
     </g>
   );
 };

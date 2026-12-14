@@ -1,3 +1,4 @@
+import { Asap } from './suasana';
 import React from 'react';
 import { INK, Glow } from './kit';
 
@@ -270,6 +271,7 @@ export const Teplok: React.FC<{ id: string; x: number; y: number; s?: number; t:
       <path d="M -10 -42 C -16 -56 -14 -84 -8 -96 L 8 -96 C 14 -84 16 -56 10 -42 Z" fill="#f3d7a0" opacity={0.28} stroke={INK} strokeWidth={2} />
       <ellipse cx={n * 0.6} cy={-62} rx={3.6} ry={9 + n * 2.4} fill="#ffd27a" opacity={0.95} />
       <ellipse cx={n * 0.4} cy={-59} rx={1.7} ry={4.4} fill="#fff4d6" />
+      <Asap id={`${id}-as`} x={0} y={-98} t={t} tinggi={120} o={0.14} s={0.7} />
     </g>
   );
 };

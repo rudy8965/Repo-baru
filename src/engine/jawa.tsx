@@ -1,5 +1,6 @@
 import React from 'react';
 import { Glow, INK } from './kit';
+import { Berkas, Debu, Ngengat } from './suasana';
 
 /**
  * Aset rumah & desa Jawa (dibuat untuk "Susuk Mbah", bisa dipakai lagi):
@@ -171,6 +172,8 @@ export const LampuJalan: React.FC<{ id: string; x: number; y: number; s?: number
   return (
     <g transform={`translate(${x} ${y}) scale(${s * arah} ${s})`}>
       <Glow id={`${id}-g`} x={46} y={-500} r={420} o={0.32 * (1 + n * 0.06)} />
+      <Berkas id={`${id}-bk`} x={50} y={-478} ke={0} lebarAtas={30} lebarBawah={420} t={t} o={0.16} />
+      <Debu cx={50} cy={-380} r={150} t={t} n={22} seed={11} o={0.55} />
       {/* tiang kayu sedikit miring + lengan */}
       <path d="M -9 0 L -6 -590 L 6 -590 L 9 0 Z" fill={INK} />
       <path d="M -4 -560 L 62 -560 L 62 -552 L -4 -540 Z" fill={INK} />
@@ -185,6 +188,7 @@ export const LampuJalan: React.FC<{ id: string; x: number; y: number; s?: number
         <ellipse cx={50 + n * 0.4} cy={-497} rx={1.6} ry={4} fill="#fff4d6" />
         <rect x={36} y={-480} width={28} height={7} fill={INK} />
       </g>
+      <Ngengat x={50} y={-505} t={t} n={4} s={1.2} />
     </g>
   );
 };
